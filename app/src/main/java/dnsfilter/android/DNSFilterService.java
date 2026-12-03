@@ -60,7 +60,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
@@ -302,15 +302,14 @@ public class DNSFilterService extends VpnService  {
 
 			try {
 				int max_resolvers  = Integer.parseInt(DNSFilterManager.getInstance().getConfig().getProperty("maxResolverCount", "100"));
-				int corePool = Math.min(4, Math.max(1, max_resolvers));
+				int maxPool = Math.max(1, max_resolvers);
 				ThreadPoolExecutor resolverPool = new ThreadPoolExecutor(
-						corePool,
-						Math.max(corePool, max_resolvers),
+						0,
+						maxPool,
 						30L,
 						TimeUnit.SECONDS,
-						new LinkedBlockingQueue<Runnable>(max_resolvers),
+						new SynchronousQueue<Runnable>(),
 						new ThreadPoolExecutor.DiscardPolicy());
-				resolverPool.allowCoreThreadTimeOut(true);
 
 				int bufSize = DNSServer.getBufSize();
 				byte[] data = new byte[bufSize];
