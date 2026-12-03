@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -42,3 +44,17 @@ jobs:
           name: personalDNSfilter-v${{ steps.version.outputs.name }}-debug-apk
           path: app/build/outputs/apk/debug/personalDNSfilter-v${{ steps.version.outputs.name }}-debug.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.version.outputs.name }}"
+          APK="app/build/outputs/apk/debug/personalDNSfilter-${TAG}-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "personalDNSfilter $TAG" \
+              --notes "Automated build for $TAG (HyperOS 3 keep-alive + ABPVN filter)."
+          fi
