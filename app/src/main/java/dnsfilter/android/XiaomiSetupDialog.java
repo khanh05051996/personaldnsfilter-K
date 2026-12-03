@@ -2,8 +2,10 @@ package dnsfilter.android;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
@@ -51,22 +53,32 @@ public class XiaomiSetupDialog {
         doneButton = null;
     }
 
+    private static boolean isDarkTheme(Activity activity) {
+        int nightModeFlags = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     private static void refreshStatus(Activity activity) {
         if (batteryStatusView != null) {
             boolean ignored = KeepAliveHelper.isIgnoringBatteryOptimizations(activity);
+            boolean dark = isDarkTheme(activity);
             if (ignored) {
                 batteryStatusView.setText("Trạng thái: Đã tắt tối ưu pin (OK)");
-                batteryStatusView.setTextColor(Color.parseColor("#2E7D32"));
+                batteryStatusView.setTextColor(Color.parseColor(dark ? "#66BB6A" : "#2E7D32"));
             } else {
                 batteryStatusView.setText("Trạng thái: Chưa tắt tối ưu pin (Bắt buộc)");
-                batteryStatusView.setTextColor(Color.parseColor("#C62828"));
+                batteryStatusView.setTextColor(Color.parseColor(dark ? "#EF5350" : "#C62828"));
             }
         }
     }
 
     private static void showDialog(final Activity activity) {
+        boolean dark = isDarkTheme(activity);
+        int primaryTextColor = Color.parseColor(dark ? "#F5F5F5" : "#212121");
+        int secondaryTextColor = Color.parseColor(dark ? "#D0D0D0" : "#555555");
+
         int pad = dp(activity, 16);
-        int gap = dp(activity, 10);
+        int gap = dp(activity, 12);
 
         ScrollView scrollView = new ScrollView(activity);
         LinearLayout root = new LinearLayout(activity);
@@ -77,10 +89,11 @@ public class XiaomiSetupDialog {
         TextView intro = new TextView(activity);
         intro.setText("Để personalDNSfilter không bị HyperOS / Xiaomi tự tắt ngầm, vui lòng hoàn tất các bước sau:");
         intro.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        intro.setTextColor(primaryTextColor);
         root.addView(intro);
 
         // Step 1: Android Ignore Battery Optimizations
-        addStepHeader(activity, root, "1. Tắt tối ưu pin Android (Bắt buộc)", gap);
+        addStepHeader(activity, root, "1. Tắt tối ưu pin Android (Bắt buộc)", gap, primaryTextColor);
         batteryStatusView = new TextView(activity);
         batteryStatusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         batteryStatusView.setTypeface(null, Typeface.BOLD);
@@ -98,10 +111,11 @@ public class XiaomiSetupDialog {
 
         if (KeepAliveHelper.isXiaomiDevice()) {
             // Step 2: Xiaomi Autostart
-            addStepHeader(activity, root, "2. Bật Tự khởi chạy (Autostart)", gap);
+            addStepHeader(activity, root, "2. Bật Tự khởi chạy (Autostart)", gap, primaryTextColor);
             TextView autoDesc = new TextView(activity);
             autoDesc.setText("Cho phép personalDNSfilter tự khởi chạy trong nền.");
             autoDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            autoDesc.setTextColor(secondaryTextColor);
             root.addView(autoDesc);
 
             Button btnAutostart = new Button(activity);
@@ -115,10 +129,11 @@ public class XiaomiSetupDialog {
             root.addView(btnAutostart);
 
             // Step 3: Xiaomi Battery Saver -> No restrictions
-            addStepHeader(activity, root, "3. Tiết kiệm pin Xiaomi -> Không hạn chế", gap);
+            addStepHeader(activity, root, "3. Tiết kiệm pin Xiaomi -> Không hạn chế", gap, primaryTextColor);
             TextView miuiBatDesc = new TextView(activity);
             miuiBatDesc.setText("Chọn 'Không hạn chế' (No restrictions) cho personalDNSfilter.");
             miuiBatDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            miuiBatDesc.setTextColor(secondaryTextColor);
             root.addView(miuiBatDesc);
 
             Button btnMiuiBat = new Button(activity);
@@ -133,10 +148,11 @@ public class XiaomiSetupDialog {
         }
 
         // Step 4: Always-on VPN
-        addStepHeader(activity, root, "4. Bật VPN luôn bật (Always-on VPN)", gap);
+        addStepHeader(activity, root, "4. Bật VPN luôn bật (Always-on VPN)", gap, primaryTextColor);
         TextView vpnDesc = new TextView(activity);
         vpnDesc.setText("Bấm biểu tượng bánh răng cạnh personalDNSfilter và bật 'VPN luôn bật' để hệ thống tự giữ sống VPN.");
         vpnDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        vpnDesc.setTextColor(secondaryTextColor);
         root.addView(vpnDesc);
 
         Button btnVpn = new Button(activity);
@@ -151,8 +167,17 @@ public class XiaomiSetupDialog {
 
         refreshStatus(activity);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle("Thiết lập chống tắt ngầm (HyperOS)")
+        AlertDialog.Builder builder;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            int dialogTheme = dark
+                    ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                    : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
+            builder = new AlertDialog.Builder(activity, dialogTheme);
+        } else {
+            builder = new AlertDialog.Builder(activity);
+        }
+
+        builder.setTitle("Thiết lập chống tắt ngầm (HyperOS)")
                 .setView(scrollView)
                 .setCancelable(false)
                 .setPositiveButton("Tôi đã thiết lập xong", null);
@@ -172,11 +197,12 @@ public class XiaomiSetupDialog {
         }
     }
 
-    private static void addStepHeader(Activity activity, LinearLayout parent, String text, int topMargin) {
+    private static void addStepHeader(Activity activity, LinearLayout parent, String text, int topMargin, int textColor) {
         TextView tv = new TextView(activity);
         tv.setText(text);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         tv.setTypeface(null, Typeface.BOLD);
+        tv.setTextColor(textColor);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
