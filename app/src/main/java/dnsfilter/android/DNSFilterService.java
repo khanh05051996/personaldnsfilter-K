@@ -362,7 +362,7 @@ public class DNSFilterService extends VpnService  {
 
 									if (!skip) {
 										resolverPool.execute(new DNSResolver(parsedPacket, out));
-										data = new byte[bufSize];
+										data = new byte[DNSServer.getBufSize()];
 									}
 								}
 							} catch (IOException e) {
@@ -750,8 +750,8 @@ public class DNSFilterService extends VpnService  {
 				else
 					notibuilder = new Notification.Builder(this);
 
-				Intent pause_resume = new Intent();
-				pause_resume.setAction("pause_resume");
+				Intent pause_resume = new Intent("pause_resume");
+				pause_resume.setPackage(getPackageName());
 				PendingIntent pause_resume_Intent = PendingIntent.getBroadcast(this, 12345, pause_resume, PendingIntent.FLAG_UPDATE_CURRENT+PendingIntent.FLAG_IMMUTABLE);
 
 				notibuilder
@@ -919,7 +919,7 @@ public class DNSFilterService extends VpnService  {
 			if (android.os.Build.VERSION.SDK_INT < 34)
 				registerReceiver(NotificationReceiver.getInstance(), new IntentFilter("pause_resume"));
 			else
-				registerReceiver(NotificationReceiver.getInstance(), new IntentFilter("pause_resume"),RECEIVER_EXPORTED);
+				registerReceiver(NotificationReceiver.getInstance(), new IntentFilter("pause_resume"), RECEIVER_NOT_EXPORTED);
 
 			//start DNS Proxy Mode if configured
 			if (dnsProxyMode) {
@@ -1126,6 +1126,9 @@ public class DNSFilterService extends VpnService  {
 		Logger.getLogger().logLine("destroyed");
 		boolean unexpectedKill = KeepAliveHelper.shouldRun(this);
 		shutdown();
+		if (INSTANCE == this) {
+			INSTANCE = null;
+		}
 		if (unexpectedKill) {
 			Logger.getLogger().logLine("Service destroyed unexpectedly — scheduling restart!");
 			KeepAliveHelper.scheduleImmediateRestart(this);
@@ -1151,12 +1154,14 @@ public class DNSFilterService extends VpnService  {
 			}
 
 			try {
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && networkCallback != null) {
-					ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-					if (cm != null) {
-						cm.unregisterNetworkCallback(networkCallback);
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+					if (networkCallback != null) {
+						ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+						if (cm != null) {
+							cm.unregisterNetworkCallback(networkCallback);
+						}
+						networkCallback = null;
 					}
-					networkCallback = null;
 				} else {
 					unregisterReceiver(ConnectionChangeReceiver.getInstance());
 				}
@@ -1186,7 +1191,8 @@ public class DNSFilterService extends VpnService  {
 				DNSFILTER = null;
 				Logger.getLogger().logLine("DNS filter stopped!");
 			}
-			stopService(SERVICE);
+			if (SERVICE != null)
+				stopService(SERVICE);
 			SERVICE = null;
 			is_running = false;
 			Thread.sleep(200);

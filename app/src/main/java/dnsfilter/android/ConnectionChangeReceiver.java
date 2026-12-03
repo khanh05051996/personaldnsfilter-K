@@ -38,7 +38,21 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 
 	private static ConnectionChangeReceiver instance = new ConnectionChangeReceiver();
 	private Handler debounceHandler;
+	private volatile boolean quickForce = false;
 	private volatile boolean pendingForce = false;
+
+	private final Runnable quickCheckTask = new Runnable() {
+		@Override
+		public void run() {
+			try {
+				boolean doForce = quickForce;
+				quickForce = false;
+				DNSFilterService.possibleNetworkChange(doForce, true);
+			} catch (Exception e) {
+				Logger.getLogger().logException(e);
+			}
+		}
+	};
 
 	public static ConnectionChangeReceiver getInstance() {
 		return instance;
@@ -78,13 +92,15 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 
 	public void scheduleDebouncedNetworkCheck(boolean force) {
 		try {
-			DNSFilterService.possibleNetworkChange(force, true);
-
-			if (force)
+			if (force) {
+				quickForce = true;
 				pendingForce = true;
+			}
 
-			// Debounce follow-up DNS check (5s) on a single reusable daemon thread
+			// Coalesce rapid Wi-Fi/5G callbacks off ConnectivityThread, plus 5s safety follow-up
 			Handler handler = getDebounceHandler();
+			handler.removeCallbacks(quickCheckTask);
+			handler.postDelayed(quickCheckTask, 250L);
 			handler.removeCallbacks(this);
 			handler.postDelayed(this, 5000L);
 		} catch (Exception e) {
