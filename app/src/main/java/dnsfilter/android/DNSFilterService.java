@@ -678,8 +678,9 @@ public class DNSFilterService extends VpnService  {
 	@Override
 	public int onStartCommand(Intent intent, int flags, int startId) {
 
-		SERVICE = intent;
+		SERVICE = intent != null ? intent : new Intent(this, DNSFilterService.class);
 		INSTANCE = this;
+		KeepAliveHelper.setShouldRun(this, true);
 
 		try {
 			if (android.os.Build.VERSION.SDK_INT >= 16) {
@@ -731,7 +732,7 @@ public class DNSFilterService extends VpnService  {
 		if (Build.VERSION.SDK_INT >= 29) {
 
 			String manufacturer = Build.MANUFACTURER.toLowerCase();
-			boolean isSamsung = manufacturer.contains("samsung");
+			boolean preferSystemExempted = manufacturer.contains("samsung") || KeepAliveHelper.isXiaomiDevice();
 
 			// Sequence of types depending on vendor
 			int primaryType;
@@ -739,8 +740,8 @@ public class DNSFilterService extends VpnService  {
 			int fallbackType;
 			String fallbackTypeStr;
 
-			if (isSamsung) {
-				// Samsung: SYSTEM_EXEMPTED first, SPECIAL_USE as fallback
+			if (preferSystemExempted) {
+				// Samsung & Xiaomi/HyperOS: SYSTEM_EXEMPTED first, SPECIAL_USE as fallback
 				primaryType  = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED;
 				primaryTypeStr = "FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED";
 				fallbackType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
@@ -1014,15 +1015,31 @@ public class DNSFilterService extends VpnService  {
 
 
 	@Override
+	public void onTaskRemoved(Intent rootIntent) {
+		Logger.getLogger().logLine("Task removed from recents!");
+		if (KeepAliveHelper.shouldRun(this)) {
+			KeepAliveHelper.scheduleImmediateRestart(this);
+		}
+		super.onTaskRemoved(rootIntent);
+	}
+
+	@Override
 	public void onDestroy() {
 		Logger.getLogger().logLine("destroyed");
+		boolean unexpectedKill = KeepAliveHelper.shouldRun(this);
 		shutdown();
+		if (unexpectedKill) {
+			Logger.getLogger().logLine("Service destroyed unexpectedly — scheduling restart!");
+			KeepAliveHelper.scheduleImmediateRestart(this);
+		}
 		super.onDestroy();
 	}
 
 	@Override
 	public void onRevoke() {
 		Logger.getLogger().logLine("VPN revoked by system!");
+		KeepAliveHelper.setShouldRun(this, false);
+		shutdown();
 		super.onRevoke();
 	}
 
@@ -1081,6 +1098,7 @@ public class DNSFilterService extends VpnService  {
 		if (instance == null)
 			return true;
 		else {
+			KeepAliveHelper.setShouldRun(instance, false);
 			if (instance.manageDNSCryptProxy && appExit)
 				try {
 					instance.runOSCommand(false, KILL_DNSCRYPTPROXY);

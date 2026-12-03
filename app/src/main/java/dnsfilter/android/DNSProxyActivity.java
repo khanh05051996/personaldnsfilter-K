@@ -735,6 +735,7 @@ public class DNSProxyActivity extends Activity
 
 		if (popUpDialog != null && popUpDialog.isShowing())
 			closeInitialInfoPopUp();
+		XiaomiSetupDialog.dismissIfShowing();
 	}
 
 	@Override
@@ -742,6 +743,7 @@ public class DNSProxyActivity extends Activity
 		try {
 			super.onResume();
 			checkPasscode();
+			XiaomiSetupDialog.showOrRefreshIfNeeded(this);
 		} catch (Exception e){
 			e.printStackTrace();
 			Logger.getLogger().logLine("onResume() failed! "+e.toString());

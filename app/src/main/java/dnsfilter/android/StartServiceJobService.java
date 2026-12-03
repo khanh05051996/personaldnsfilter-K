@@ -20,20 +20,27 @@ public class StartServiceJobService extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
 
+        Context context = getApplicationContext();
+        AndroidEnvironment.initEnvironment(context);
+
+        int jobId = params.getJobId();
+        if (jobId == KeepAliveHelper.WATCHDOG_JOB_ID || jobId == KeepAliveHelper.RESTART_JOB_ID) {
+            if (!KeepAliveHelper.shouldRun(context)) {
+                KeepAliveHelper.cancelWatchdog(context);
+                jobFinished(params, false);
+                return false;
+            }
+        }
+
         if (DNSFilterService.SERVICE != null){
             Logger.getLogger().logLine("Service is already running! Exit job execution!");
             jobFinished(params, false);
             return false;
         }
 
-        Context context = getApplicationContext();
-
-        try {
-            StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder().build());
-            Intent serviceIntent = new Intent(context, DNSFilterService.class);
-            context.startForegroundService(serviceIntent);
-        } catch (Exception e) {
-            // Retry once if system still blocks FGS start
+        boolean started = KeepAliveHelper.tryStartService(context);
+        if (!started) {
+            // Retry if system still blocks FGS start
             jobFinished(params, true);
             return false;
         }

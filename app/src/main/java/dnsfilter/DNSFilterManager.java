@@ -920,26 +920,62 @@ public class DNSFilterManager extends ConfigurationAccess  {
 
 
 	private String[] parseHosts(String line) throws IOException {
-		if (line.startsWith("#") || line.startsWith("!") || line.startsWith(">") || line.trim().equals("") )
+		return parseHostLine(line);
+	}
+
+	public static String[] parseHostLine(String line) throws IOException {
+		if (line == null)
 			return null;
+		String trimmed = line.trim();
+		if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("!") || trimmed.startsWith(">")
+				|| trimmed.startsWith("[") || trimmed.startsWith("@@"))
+			return null;
+
+		// Skip AdBlock cosmetic / element hiding rules
+		if (trimmed.contains("##") || trimmed.contains("#@#") || trimmed.contains("#?#") || trimmed.contains("#$#"))
+			return null;
+
+		// Support AdBlock Plus / AdGuard domain syntax: ||example.com^
+		if (trimmed.startsWith("||")) {
+			String domain = trimmed.substring(2);
+			if (domain.endsWith("^")) {
+				domain = domain.substring(0, domain.length() - 1);
+			} else if (domain.contains("^")) {
+				// Has modifiers after ^ (e.g. ||example.com^$third-party or path) - skip to avoid overblocking
+				return null;
+			}
+			// Skip URL path, regex, wildcard, or option rules
+			if (domain.isEmpty() || domain.contains("/") || domain.contains("$") || domain.contains("*")
+					|| domain.contains("?") || domain.contains("=") || domain.contains(",")
+					|| domain.contains(" ") || !domain.contains(".")) {
+				return null;
+			}
+			checkHostNameStatic(domain);
+			return new String[]{"127.0.0.1", domain};
+		}
+
+		// Skip generic AdBlock URL/path/option rules (e.g. /ads.js, ||... already handled, example.com/ad$script)
+		if (trimmed.contains("/") || trimmed.contains("$"))
+			return null;
+
 		String[] result;
-		StringTokenizer tokens = new StringTokenizer(line);
+		StringTokenizer tokens = new StringTokenizer(trimmed);
 		if (tokens.countTokens() >= 2) {
 			String ip = tokens.nextToken().trim();
 			String host = tokens.nextToken().trim();
-			result =  new String[]{ip, host};
+			result = new String[]{ip, host};
 		} else { //list with plain hosts
 			String ip = "127.0.0.1";
 			String host = tokens.nextToken().trim();
-			result =  new String[]{ip, host};
+			result = new String[]{ip, host};
 		}
-		checkHostName(result[1]);
+		checkHostNameStatic(result[1]);
 		return result;
 	}
 
-	private void checkHostName(String host) throws IOException {
+	private static void checkHostNameStatic(String host) throws IOException {
 		if (host.length() > 253)
-			throw new IOException ("Invalid hostname: "+host);
+			throw new IOException("Invalid hostname: " + host);
 	}
 
 
