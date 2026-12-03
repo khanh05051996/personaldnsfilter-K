@@ -54,7 +54,7 @@ A customized fork of [personalDNSfilter](http://www.zenz-solutions.de/personaldn
 ### 4. Build & Phát hành tự động (GitHub Actions)
 - Workflow `.github/workflows/build-apk.yml` chạy trên **JDK 17 (Temurin)**, tự động chạy `testDebugUnitTest` + `assembleRelease` với **R8 Minify & Shrink Resources** (`minifyEnabled true`, `shrinkResources true`).
 - Tự động xuất bản file `.apk` gắn sẵn phiên bản lên mục **GitHub Releases** (`personalDNSfilter-v*-release.apk`).
-- Hỗ trợ ký keystore riêng qua GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`); nếu chưa cấu hình secrets sẽ tự fallback sang debug key để cài đặt trực tiếp.
+- Đã cấu hình ký **Release Keystore cố định** qua GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) để các bản cập nhật từ `v0.1.4` trở đi có thể cài đè trực tiếp mà không bị lỗi chữ ký.
 
 ---
 
