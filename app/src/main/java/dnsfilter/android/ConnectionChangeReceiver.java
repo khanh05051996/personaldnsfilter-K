@@ -72,12 +72,16 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 	}
 
 	public void scheduleDebouncedNetworkCheck() {
-		DNSFilterService.possibleNetworkChange(false, true);
+		try {
+			DNSFilterService.possibleNetworkChange(false, true);
 
-		// Debounce follow-up DNS check (5s) on a single reusable daemon thread
-		Handler handler = getDebounceHandler();
-		handler.removeCallbacks(this);
-		handler.postDelayed(this, 5000L);
+			// Debounce follow-up DNS check (5s) on a single reusable daemon thread
+			Handler handler = getDebounceHandler();
+			handler.removeCallbacks(this);
+			handler.postDelayed(this, 5000L);
+		} catch (Exception e) {
+			Logger.getLogger().logException(e);
+		}
 	}
 
 	@Override
