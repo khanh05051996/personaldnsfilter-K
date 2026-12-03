@@ -26,6 +26,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.HandlerThread;
 
 import dnsfilter.DNSServer;
 import util.ExecutionEnvironment;
@@ -34,19 +37,29 @@ import util.Logger;
 public class ConnectionChangeReceiver extends BroadcastReceiver implements Runnable {
 
 	private static ConnectionChangeReceiver instance = new ConnectionChangeReceiver();
+	private Handler debounceHandler;
 
 	public static ConnectionChangeReceiver getInstance() {
 		return instance;
 	}
 
+	private synchronized Handler getDebounceHandler() {
+		if (debounceHandler == null) {
+			HandlerThread thread = new HandlerThread("DNSNetChangeDebounce");
+			thread.setDaemon(true);
+			thread.start();
+			debounceHandler = new Handler(thread.getLooper());
+		}
+		return debounceHandler;
+	}
+
 	@Override
 	public synchronized void onReceive(Context context, Intent intent) {
-		// needs more testing
-		// DNSServer.invalidateOpenConnections();
 		try {
 			if (ExecutionEnvironment.getEnvironment().debug())
-				Logger.getLogger().logLine("Received network connection event: " + intent.getAction());
-			if(intent.getExtras().getBoolean(ConnectivityManager.EXTRA_NO_CONNECTIVITY, Boolean.FALSE)) {
+				Logger.getLogger().logLine("Received network connection event: " + (intent != null ? intent.getAction() : "null"));
+			Bundle extras = intent != null ? intent.getExtras() : null;
+			if (extras != null && extras.getBoolean(ConnectivityManager.EXTRA_NO_CONNECTIVITY, Boolean.FALSE)) {
 				if (ExecutionEnvironment.getEnvironment().debug())
 					Logger.getLogger().logLine("Network got disconnected!");
 				DNSServer.invalidateOpenConnections(); //prevent hanging connections
@@ -54,9 +67,10 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 
 			DNSFilterService.possibleNetworkChange(false, true);
 
-			//some devices send only 1 network change event when the connection is closed but not when the network is back!
-			//therefore we check again for the new DNS after some seconds (in own thread) and hope connection is available then! 
-			new Thread(this).start();
+			// Debounce follow-up DNS check (5s) on a single reusable daemon thread
+			Handler handler = getDebounceHandler();
+			handler.removeCallbacks(this);
+			handler.postDelayed(this, 5000L);
 		} catch (Exception e) {
 			Logger.getLogger().logException(e);
 		}
@@ -65,13 +79,10 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 	@Override
 	public void run() {
 		try {
-			Thread.sleep(10000);
 			DNSFilterService.possibleNetworkChange(false, true);
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			Logger.getLogger().logException(e);
 		}
-
 	}
 
 

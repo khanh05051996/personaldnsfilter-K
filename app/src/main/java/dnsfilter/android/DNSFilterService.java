@@ -723,7 +723,12 @@ public class DNSFilterService extends VpnService  {
 						.setContentIntent(pendingIntent)
 						//.setContentIntent(pause_resume_Intent)
 						.addAction(R.drawable.icon_pause_resume, getResources().getString(R.string.switch_pause_resume), pause_resume_Intent)
+						.setOnlyAlertOnce(true)
 						.setCategory(Notification.CATEGORY_SERVICE);
+
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+					notibuilder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+				}
 
 				startForeground();
 
@@ -930,11 +935,19 @@ public class DNSFilterService extends VpnService  {
 	}
 
 	private String getChannel() {
-		final String NOTIFICATION_CHANNEL_ID = "DNS Filter";
+		final String NOTIFICATION_CHANNEL_ID = "DNS Filter Silent";
 
 		NotificationManager mNotificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
 		if (Build.VERSION.SDK_INT >= 26) {
-			mNotificationManager.createNotificationChannel(new NotificationChannel(NOTIFICATION_CHANNEL_ID, NOTIFICATION_CHANNEL_ID, NotificationManager.IMPORTANCE_DEFAULT));
+			mNotificationManager.deleteNotificationChannel("DNS Filter");
+			NotificationChannel channel = new NotificationChannel(
+					NOTIFICATION_CHANNEL_ID,
+					"DNS Filter",
+					NotificationManager.IMPORTANCE_LOW);
+			channel.setSound(null, null);
+			channel.enableVibration(false);
+			channel.setShowBadge(false);
+			mNotificationManager.createNotificationChannel(channel);
 		}
 
 		return NOTIFICATION_CHANNEL_ID;
