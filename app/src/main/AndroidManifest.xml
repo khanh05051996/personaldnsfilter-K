@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dnsfilter.android"
     android:installLocation="auto"
-    android:versionCode="1506109"
-    android:versionName="0.1.3">
+    android:versionCode="1506110"
+    android:versionName="0.1.4">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />

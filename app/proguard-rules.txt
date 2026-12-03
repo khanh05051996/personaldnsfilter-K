@@ -1,0 +1,13 @@
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Application
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.app.job.JobService
+-keep public class * extends android.service.quicksettings.TileService
+-keep public class * extends android.net.VpnService
+
+-keep class dnsfilter.android.dnsserverconfig.** { *; }
+
+-dontwarn javax.naming.**
+-dontwarn java.awt.**
+-dontwarn javax.swing.**

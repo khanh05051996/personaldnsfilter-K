@@ -108,6 +108,7 @@ public class DNSFilterService extends VpnService  {
 
 	private boolean blocking = false;
 	private VPNRunner vpnRunner=null;
+	private ConnectivityManager.NetworkCallback networkCallback = null;
 	boolean manageDNSCryptProxy = false;
 	boolean dnsCryptProxyStartTriggered = false;
 	PendingIntent pendingIntent;
@@ -847,7 +848,30 @@ public class DNSFilterService extends VpnService  {
 				dnsReqForwarder.clean(); //cleanup possible hangig iprules after a crash
 				dnsReqForwarder.updateForward();
 			}
-			registerReceiver(ConnectionChangeReceiver.getInstance(), new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE"));
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+				ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+				if (cm != null && networkCallback == null) {
+					networkCallback = new ConnectivityManager.NetworkCallback() {
+						@Override
+						public void onAvailable(Network network) {
+							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck();
+						}
+
+						@Override
+						public void onLinkPropertiesChanged(Network network, LinkProperties linkProperties) {
+							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck();
+						}
+
+						@Override
+						public void onLost(Network network) {
+							DNSServer.invalidateOpenConnections();
+						}
+					};
+					cm.registerDefaultNetworkCallback(networkCallback);
+				}
+			} else {
+				registerReceiver(ConnectionChangeReceiver.getInstance(), new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE"));
+			}
 
 			if (android.os.Build.VERSION.SDK_INT < 34)
 				registerReceiver(NotificationReceiver.getInstance(), new IntentFilter("pause_resume"));
@@ -1084,7 +1108,15 @@ public class DNSFilterService extends VpnService  {
 			}
 
 			try {
-				unregisterReceiver(ConnectionChangeReceiver.getInstance());
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && networkCallback != null) {
+					ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+					if (cm != null) {
+						cm.unregisterNetworkCallback(networkCallback);
+					}
+					networkCallback = null;
+				} else {
+					unregisterReceiver(ConnectionChangeReceiver.getInstance());
+				}
 				unregisterReceiver(NotificationReceiver.getInstance());
 			} catch (Exception e) {
 				e.printStackTrace();

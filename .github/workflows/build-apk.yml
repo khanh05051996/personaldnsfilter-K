@@ -32,17 +32,27 @@ jobs:
           VER=$(grep -oP 'android:versionName="\K[^"]+' app/src/main/AndroidManifest.xml)
           echo "name=$VER" >> "$GITHUB_OUTPUT"
 
-      - name: Run unit tests & build Debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Decode release keystore (if configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
 
-      - name: Rename Debug APK with version
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/personalDNSfilter-v${{ steps.version.outputs.name }}-debug.apk
+      - name: Run unit tests & build Release APK
+        env:
+          KEYSTORE_FILE: ${{ secrets.KEYSTORE_BASE64 != '' && 'release.jks' || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew testDebugUnitTest assembleRelease
 
-      - name: Upload Debug APK artifact
+      - name: Rename Release APK with version
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/personalDNSfilter-v${{ steps.version.outputs.name }}-release.apk
+
+      - name: Upload Release APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: personalDNSfilter-v${{ steps.version.outputs.name }}-debug-apk
-          path: app/build/outputs/apk/debug/personalDNSfilter-v${{ steps.version.outputs.name }}-debug.apk
+          name: personalDNSfilter-v${{ steps.version.outputs.name }}-release-apk
+          path: app/build/outputs/apk/release/personalDNSfilter-v${{ steps.version.outputs.name }}-release.apk
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
@@ -50,11 +60,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.version.outputs.name }}"
-          APK="app/build/outputs/apk/debug/personalDNSfilter-${TAG}-debug.apk"
+          APK="app/build/outputs/apk/release/personalDNSfilter-${TAG}-release.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
             gh release create "$TAG" "$APK" \
               --title "personalDNSfilter $TAG" \
-              --notes "Automated build for $TAG (HyperOS 3 keep-alive + ABPVN filter)."
+              --notes "Automated release build for $TAG (R8 minified, HyperOS 3 keep-alive + ABPVN filter)."
           fi
