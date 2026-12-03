@@ -79,7 +79,11 @@ public class KeepAliveHelper {
     public static void scheduleWatchdog(Context context) {
         Context appCtx = context.getApplicationContext();
         schedulePeriodicJob(appCtx);
-        scheduleAlarmWatchdog(appCtx, WATCHDOG_INTERVAL_MS, WATCHDOG_ALARM_REQ_CODE);
+        scheduleNextAlarmWatchdog(appCtx);
+    }
+
+    public static void scheduleNextAlarmWatchdog(Context context) {
+        scheduleAlarmWatchdog(context.getApplicationContext(), WATCHDOG_INTERVAL_MS, WATCHDOG_ALARM_REQ_CODE);
     }
 
     public static void schedulePeriodicJob(Context context) {

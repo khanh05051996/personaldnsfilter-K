@@ -23,7 +23,7 @@ public class WatchdogReceiver extends BroadcastReceiver {
             KeepAliveHelper.tryStartService(appCtx);
         }
 
-        // Re-schedule next periodic watchdog alarm
-        KeepAliveHelper.scheduleWatchdog(appCtx);
+        // Re-schedule next periodic watchdog alarm without resetting JobScheduler cadence
+        KeepAliveHelper.scheduleNextAlarmWatchdog(appCtx);
     }
 }
