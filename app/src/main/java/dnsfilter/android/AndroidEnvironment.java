@@ -26,6 +26,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -192,6 +194,19 @@ public class AndroidEnvironment implements ExecutionEnvironmentInterface {
     @Override
     public boolean hasNetwork() {
         ConnectivityManager conMan= (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (conMan == null)
+            return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Network[] networks = conMan.getAllNetworks();
+            for (Network network : networks) {
+                NetworkCapabilities caps = conMan.getNetworkCapabilities(network);
+                if (caps != null
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    return true;
+                }
+            }
+        }
         NetworkInfo ni = conMan.getActiveNetworkInfo();
         return ni != null && ni.isConnected();
     }

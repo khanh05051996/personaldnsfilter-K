@@ -35,7 +35,9 @@ import android.content.pm.ServiceInfo;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
+import android.net.NetworkRequest;
 import android.net.VpnService;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
@@ -231,7 +233,7 @@ public class DNSFilterService extends VpnService  {
 
 		DNSFilterService instance = INSTANCE;
 
-		if (!is_running || instance.vpnRunner == null)
+		if (instance == null || (!is_running && instance.vpnRunner == null))
 			return true; //no vpn running
 
 
@@ -398,13 +400,45 @@ public class DNSFilterService extends VpnService  {
 
 	@TargetApi(Build.VERSION_CODES.LOLLIPOP)
 	private static Network getActiveNetwork(ConnectivityManager connectivityManager) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+			Network active = connectivityManager.getActiveNetwork();
+			if (active != null) {
+				NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(active);
+				if (caps != null
+						&& caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+						&& caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+					if (ExecutionEnvironment.getEnvironment().debug())
+						Logger.getLogger().logLine("ACTIVE NETWORK:" + active);
+					return active;
+				}
+			}
 
-		/* if (Build.VERSION.SDK_INT >= 23) {
-			Network network = connectivityManager.getActiveNetwork();
+			Network bestNetwork = null;
+			int bestScore = -1;
+			Network[] networks = connectivityManager.getAllNetworks();
+			for (Network network : networks) {
+				NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(network);
+				if (caps != null
+						&& caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+						&& caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+					int score = 0;
+					if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+						score += 4;
+					if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+							|| caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+						score += 2;
+					else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))
+						score += 1;
+					if (score > bestScore) {
+						bestScore = score;
+						bestNetwork = network;
+					}
+				}
+			}
 			if (ExecutionEnvironment.getEnvironment().debug())
-				Logger.getLogger().logLine("ACTIVE NETWORK:" + network);
-			return network;
-		}*/
+				Logger.getLogger().logLine("ACTIVE NETWORK:" + (bestNetwork != null ? bestNetwork : "NULL"));
+			return bestNetwork;
+		}
 
 		NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
 		if (activeNetworkInfo != null) {
@@ -450,7 +484,10 @@ public class DNSFilterService extends VpnService  {
 				if (ExecutionEnvironment.getEnvironment().debug())
 					Logger.getLogger().logLine("FOUND "+dnsList.size()+" DNS servers!");
 				for (int i = 0; i < dnsList.size(); i++) {
-					String adr = dnsList.get(i).getHostAddress();
+					InetAddress dns = dnsList.get(i);
+					if (dns.isLinkLocalAddress())
+						continue;
+					String adr = dns.getHostAddress();
 					if (ExecutionEnvironment.getEnvironment().debug())
 						Logger.getLogger().logLine("FOUND DNS "+adr);
 					if (!adr.equals(VIRTUALDNS_IPV4) && !adr.equals(VIRTUALDNS_IPV6))
@@ -560,8 +597,8 @@ public class DNSFilterService extends VpnService  {
 
 				String[] dnsServers = foundDNSServers;
 
-				try {
-					for (int i = 0; i < dnsServers.length; i++) {
+				for (int i = 0; i < dnsServers.length; i++) {
+					try {
 						String value = dnsServers[i];
 						if (value != null && !value.equals("")) {
 							if (DNSProxyActivity.debug)
@@ -569,9 +606,9 @@ public class DNSFilterService extends VpnService  {
 							if (!value.equals(VIRTUALDNS_IPV4) && !value.equals(VIRTUALDNS_IPV6))
 								dnsAdrs.add(DNSServer.getInstance().createDNSServer(DNSServer.UDP, InetAddress.getByName(value), 53, timeout, null));
 						}
+					} catch (Exception e) {
+						Logger.getLogger().logException(e);
 					}
-				} catch (Exception e) {
-					Logger.getLogger().logException(e);
 				}
 			}
 			if (dnsAdrs.isEmpty()) { //fallback
@@ -851,23 +888,29 @@ public class DNSFilterService extends VpnService  {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
 				ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
 				if (cm != null && networkCallback == null) {
+					NetworkRequest request = new NetworkRequest.Builder()
+							.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+							.addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+							.build();
 					networkCallback = new ConnectivityManager.NetworkCallback() {
 						@Override
 						public void onAvailable(Network network) {
-							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck();
+							DNSServer.invalidateOpenConnections();
+							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck(true);
 						}
 
 						@Override
 						public void onLinkPropertiesChanged(Network network, LinkProperties linkProperties) {
-							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck();
+							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck(false);
 						}
 
 						@Override
 						public void onLost(Network network) {
 							DNSServer.invalidateOpenConnections();
+							ConnectionChangeReceiver.getInstance().scheduleDebouncedNetworkCheck(true);
 						}
 					};
-					cm.registerDefaultNetworkCallback(networkCallback);
+					cm.registerNetworkCallback(request, networkCallback);
 				}
 			} else {
 				registerReceiver(ConnectionChangeReceiver.getInstance(), new IntentFilter("android.net.conn.CONNECTIVITY_CHANGE"));

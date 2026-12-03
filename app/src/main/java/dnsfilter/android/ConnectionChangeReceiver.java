@@ -38,6 +38,7 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 
 	private static ConnectionChangeReceiver instance = new ConnectionChangeReceiver();
 	private Handler debounceHandler;
+	private volatile boolean pendingForce = false;
 
 	public static ConnectionChangeReceiver getInstance() {
 		return instance;
@@ -72,8 +73,15 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 	}
 
 	public void scheduleDebouncedNetworkCheck() {
+		scheduleDebouncedNetworkCheck(false);
+	}
+
+	public void scheduleDebouncedNetworkCheck(boolean force) {
 		try {
-			DNSFilterService.possibleNetworkChange(false, true);
+			DNSFilterService.possibleNetworkChange(force, true);
+
+			if (force)
+				pendingForce = true;
 
 			// Debounce follow-up DNS check (5s) on a single reusable daemon thread
 			Handler handler = getDebounceHandler();
@@ -87,7 +95,9 @@ public class ConnectionChangeReceiver extends BroadcastReceiver implements Runna
 	@Override
 	public void run() {
 		try {
-			DNSFilterService.possibleNetworkChange(false, true);
+			boolean doForce = pendingForce;
+			pendingForce = false;
+			DNSFilterService.possibleNetworkChange(doForce, true);
 		} catch (Exception e) {
 			Logger.getLogger().logException(e);
 		}

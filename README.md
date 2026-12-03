@@ -66,6 +66,7 @@ A customized fork of [personalDNSfilter](http://www.zenz-solutions.de/personaldn
 ---
 
 ## Lịch sử phiên bản (Changelog)
+- **v0.1.5:** Sửa lỗi mất mạng khi dùng 5G hoặc chuyển Wi-Fi ↔ 5G trên Android 16/17: dùng `registerNetworkCallback` lọc đúng mạng nền (`NET_CAPABILITY_NOT_VPN`), hiện đại hóa `getActiveNetwork()` / `hasNetwork()` theo `NetworkCapabilities`, tự làm mới DNS khi đổi mạng và bật fallback Cloudflare/Google DoH (IPv4 + IPv6).
 - **v0.1.4:** Chuyển sang `ConnectivityManager.NetworkCallback` trên Android N+, bật R8 minify/shrinkResources và xuất bản Release APK trên GitHub Releases.
 - **v0.1.3:** Sửa nghẽn `SynchronousQueue` cho DNS thread pool, đồng bộ `DNSFilterManager.VERSION` để tự áp dụng config mới khi nâng cấp, tạm dừng render Live Log UI khi app ở nền.
 - **v0.1.2:** Chuyển kênh thông báo sang `DNS Filter Silent` (`IMPORTANCE_LOW`), bật `FOREGROUND_SERVICE_IMMEDIATE`, debounce sự kiện đổi mạng.
