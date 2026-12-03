@@ -1,51 +1,77 @@
 # personalDNSfilter-K
 
-Bản tùy biến từ [personalDNSfilter](http://www.zenz-solutions.de/personaldnsfilter), được tối ưu để **chạy ổn định, hạn chế tối đa tình trạng bị kill ngầm** trên điện thoại Xiaomi / Redmi / POCO chạy **HyperOS 3 Global**, đồng thời tương thích tốt với **Android 15 – 17**.
+Bản tùy biến từ [personalDNSfilter](http://www.zenz-solutions.de/personaldnsfilter), được tối ưu chuyên biệt để **chạy ổn định, tiết kiệm pin và không bị kill ngầm** trên điện thoại Xiaomi chạy **HyperOS 3 Global** (Android 15–17).
 
-A customized fork of [personalDNSfilter](http://www.zenz-solutions.de/personaldnsfilter), optimized to **stay alive and prevent background killing** on Xiaomi / Redmi / POCO devices running **HyperOS 3 Global**, and works smoothly on **Android 15 – 17**.
-
----
-
-## Tiếng Việt
-
-### Các điểm tối ưu chính
-- **Chống tắt ngầm trên HyperOS 3 Global & Android mới (15–17):**
-  - Ưu tiên `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED` cho `VpnService` trên thiết bị Xiaomi/HyperOS.
-  - Bổ sung quyền bỏ qua tối ưu pin (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) và `stopWithTask="false"`.
-  - **Hybrid Watchdog:** Lưu trạng thái đang bật của VPN và tự động khởi động lại khi bị hệ thống (`lmkd`/`powerkeeper`) kill ngầm thông qua `onTaskRemoved`, `JobScheduler` định kỳ và `AlarmManager` fallback.
-- **Checklist thiết lập nhanh cho Xiaomi:**
-  - Tự động hiển thị bảng hướng dẫn ở lần mở đầu tiên (hỗ trợ tốt cả Light & Dark Mode) với các nút mở thẳng: **Tắt tối ưu pin Android**, **Tự khởi chạy (Autostart)**, **Tiết kiệm pin Xiaomi (Không hạn chế)** và **Always-on VPN**.
-- **Bộ lọc quảng cáo Việt Nam (ABPVN) mặc định:**
-  - Tích hợp sẵn danh sách lọc `ABPVN` (bật mặc định) và nâng cấp bộ phân tích hỗ trợ thêm cú pháp domain chuẩn AdBlock (`||domain.com^`).
-- **Tự động build APK bằng GitHub Actions:**
-  - Tự động chạy unit test và xuất file APK gắn sẵn phiên bản trong tab **Actions**.
-
-### Tải về & Cài đặt
-1. Vào tab **Actions** → chọn lần build mới nhất → tải artifact `personalDNSfilter-v*-debug-apk`.
-2. Giải nén và cài đặt file `.apk` lên điện thoại.
-3. Mở app và làm theo **4 bước trong bảng checklist** lần đầu để đảm bảo VPN không bị HyperOS tắt ngầm.
+A customized fork of [personalDNSfilter](http://www.zenz-solutions.de/personaldnsfilter), optimized for **background survival, battery efficiency, and smooth performance** on Xiaomi devices running **HyperOS 3 Global** (Android 15–17).
 
 ---
 
-## English
-
-### Key Improvements
-- **Anti-Kill Optimization for HyperOS 3 Global & Android 15–17:**
-  - Prioritizes `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED` for `VpnService` on Xiaomi/HyperOS devices.
-  - Adds `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` permission and `stopWithTask="false"`.
-  - **Hybrid Watchdog:** Persists VPN running state and automatically restarts the service if killed by the system (`lmkd`/`powerkeeper`) via `onTaskRemoved`, periodic `JobScheduler`, and `AlarmManager` fallback.
-- **First-Launch Xiaomi/HyperOS Setup Checklist:**
-  - Displays a guided setup dialog on first launch (with full Light & Dark Mode contrast) offering direct shortcuts to: **Ignore Battery Optimizations**, **Xiaomi Autostart**, **MIUI/HyperOS Battery Saver (No restrictions)**, and **Always-on VPN**.
-- **Built-in ABPVN Filter & AdBlock Syntax Support:**
-  - Includes the `ABPVN` filter list enabled by default and extends the host parser to support AdBlock domain rules (`||domain.com^`).
-- **Automated APK Builds via GitHub Actions:**
-  - Automatically runs unit tests and publishes versioned APK artifacts in the **Actions** tab.
-
-### Download & Installation
-1. Open the **Actions** tab → select the latest workflow run → download `personalDNSfilter-v*-debug-apk`.
-2. Extract and install the `.apk` on your device.
-3. Launch the app and complete the **4-step setup checklist** to keep the VPN running reliably in the background.
+## Target Devices (Thiết bị mục tiêu)
+- **Xiaomi 15T** — HyperOS 3 Global (**Android 16**)
+- **Xiaomi 15T Pro** — HyperOS 3 Global (**Android 17**)
+- **Chế độ sử dụng:** VPN cục bộ mặc định (không root), cài đặt APK trực tiếp (sideload), hỗ trợ đầy đủ Dark Theme.
 
 ---
 
-> Original project / Dự án gốc: http://www.zenz-solutions.de/personaldnsfilter
+## Key Notes — Các điểm tối ưu chính
+
+### 1. Chống tắt ngầm trên HyperOS 3 Global (`DNSFilterService`, `KeepAliveHelper`, `WatchdogReceiver`)
+- **Foreground Service Type:** Ưu tiên `FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED` trên thiết bị Xiaomi/HyperOS (fallback về `SPECIAL_USE`), kết hợp `FOREGROUND_SERVICE_IMMEDIATE` trên Android 12+.
+- **Kênh thông báo im lặng (`DNS Filter Silent`):** Sử dụng `IMPORTANCE_LOW`, tắt âm thanh, rung và badge (`setOnlyAlertOnce(true)`) để không gây phiền hay làm gián đoạn âm thanh hệ thống.
+- **Quyền & Manifest:** Bổ sung `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `SCHEDULE_EXACT_ALARM`, và `android:stopWithTask="false"` cho `DNSFilterService`.
+- **Hybrid Watchdog:**
+  - Lưu trạng thái `should_be_running` trong `SharedPreferences` (chỉ tắt khi người dùng chủ động dừng hoặc hệ thống `onRevoke()`).
+  - Tự động lên lịch khôi phục nhanh sau 2 giây khi bị `onTaskRemoved()` hoặc `onDestroy()` bất thường.
+  - Kiểm tra định kỳ mỗi 30 phút bằng `JobScheduler` (flex 10 phút) + `AlarmManager` (`ELAPSED_REALTIME` non-wakeup để không đánh thức CPU khi máy đang ngủ sâu).
+- **Checklist thiết lập lần đầu (`XiaomiSetupDialog`):**
+  - Tự động hiển thị ở lần mở đầu tiên (hỗ trợ tương phản tốt trên cả Light & Dark Mode) với các nút mở thẳng:
+    1. Tắt tối ưu pin Android (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`)
+    2. Bật Tự khởi chạy (Xiaomi Autostart)
+    3. Tiết kiệm pin Xiaomi → Không hạn chế (`HiddenAppsConfigActivity`)
+    4. Bật Always-on VPN (`ACTION_VPN_SETTINGS`)
+
+### 2. Tối ưu hiệu năng & Pin
+- **DNS Thread Pool & Buffer Reuse (`DNSFilterService.VPNRunner`):**
+  - Dùng `ThreadPoolExecutor(0, maxPool, 30s, SynchronousQueue)` thay cho tạo `new Thread()` liên tục, vừa chạy song song không bị nghẽn vừa tự giải phóng thread khi rảnh.
+  - Tái sử dụng mảng `byte[]` cho các gói không hợp lệ/không phải UDP.
+- **Theo dõi mạng hiện đại (`NetworkCallback` + Debounce):**
+  - Trên Android N+ (API 24+), dùng `ConnectivityManager.registerDefaultNetworkCallback()` thay cho broadcast `CONNECTIVITY_CHANGE` cũ.
+  - Debounce 5 giây trên 1 `HandlerThread` nền duy nhất (`ConnectionChangeReceiver`) khi chuyển đổi Wi-Fi ↔ 5G.
+- **Tạm dừng render Live Log khi chạy nền (`DNSProxyActivity`):**
+  - Theo dõi `onStart()` / `onStop()`: khi app ở nền hoặc tắt màn hình, log được gom vào bộ đệm `pendingLog` (tối đa 10.000 ký tự) thay vì parse HTML và cập nhật `EditText` liên tục.
+- **Bảo vệ WakeLock (`AndroidEnvironment`):**
+  - Giới hạn timeout an toàn 10 phút (`acquire(10 * 60 * 1000L)`) và kiểm tra `isHeld()` trước khi `release()`.
+- **Cấu hình mặc định tối ưu (`dnsfilter.conf` & `DNSFilterManager.VERSION`):**
+  - Tắt ghi file log liên tục xuống bộ nhớ (`enableTrafficLog = false`).
+  - Tăng `filterHostsCacheSize` và `allowedHostsCacheSize` từ `1000` lên `4000`.
+  - Đồng bộ `DNSFilterManager.VERSION` với `versionCode` để tự động merge cấu hình mới khi nâng cấp.
+
+### 3. Bộ lọc ABPVN mặc định & AdBlock Parser
+- Tích hợp sẵn danh sách lọc **`ABPVN`** (`https://abpvn.com/filter/abpvn-FOMCon.txt`) và bật mặc định.
+- Nâng cấp `DNSFilterManager.parseHostLine()` hỗ trợ parse trực tiếp các rule domain chuẩn AdBlock (`||domain.com^`), đồng thời bỏ qua rule cosmetic (`##`, `#@#`), whitelist (`@@`) và rule có path/option (`/`, `$`).
+- Có unit test kiểm tra tại `AdBlockHostParserTest.java`.
+
+### 4. Build & Phát hành tự động (GitHub Actions)
+- Workflow `.github/workflows/build-apk.yml` chạy trên **JDK 17 (Temurin)**, tự động chạy `testDebugUnitTest` + `assembleRelease` với **R8 Minify & Shrink Resources** (`minifyEnabled true`, `shrinkResources true`).
+- Tự động xuất bản file `.apk` gắn sẵn phiên bản lên mục **GitHub Releases** (`personalDNSfilter-v*-release.apk`).
+- Hỗ trợ ký keystore riêng qua GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`); nếu chưa cấu hình secrets sẽ tự fallback sang debug key để cài đặt trực tiếp.
+
+---
+
+## Tải về & Cài đặt (Download & Install)
+1. Vào mục [**Releases**](https://github.com/khanh05051996/personaldnsfilter-K/releases) và tải trực tiếp file `personalDNSfilter-v*-release.apk`.
+2. Cài đặt file `.apk` lên điện thoại Xiaomi.
+3. Mở app và hoàn tất **4 bước trong bảng checklist** ở lần chạy đầu tiên.
+
+---
+
+## Lịch sử phiên bản (Changelog)
+- **v0.1.4:** Chuyển sang `ConnectivityManager.NetworkCallback` trên Android N+, bật R8 minify/shrinkResources và xuất bản Release APK trên GitHub Releases.
+- **v0.1.3:** Sửa nghẽn `SynchronousQueue` cho DNS thread pool, đồng bộ `DNSFilterManager.VERSION` để tự áp dụng config mới khi nâng cấp, tạm dừng render Live Log UI khi app ở nền.
+- **v0.1.2:** Chuyển kênh thông báo sang `DNS Filter Silent` (`IMPORTANCE_LOW`), bật `FOREGROUND_SERVICE_IMMEDIATE`, debounce sự kiện đổi mạng.
+- **v0.1.1:** Tối ưu Watchdog (30 phút, non-wakeup alarm), WakeLock timeout, tái sử dụng buffer, tắt `enableTrafficLog` mặc định, tăng DNS cache lên 4000.
+- **v0.1.0:** Bổ sung cơ chế chống kill HyperOS 3, `XiaomiSetupDialog` (hỗ trợ Dark Theme), tích hợp filter ABPVN + AdBlock parser, tự động build qua GitHub Actions.
+
+---
+
+> Dự án gốc / Original project: http://www.zenz-solutions.de/personaldnsfilter
