@@ -127,7 +127,7 @@ public class AndroidEnvironment implements ExecutionEnvironmentInterface {
         WifiManager.WifiLock wifiLock = ((WifiManager) ctx.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL, "personalHttpProxy");
         wifiLock.acquire();
         PowerManager.WakeLock wakeLock = ((PowerManager) ctx.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "personalDNSfilter:wakelock");
-        wakeLock.acquire();
+        wakeLock.acquire(10 * 60 * 1000L);
         wakeLooks.push(new Object[]{wifiLock, wakeLock});
         Logger.getLogger().logLine("Acquired WIFI lock and partial wake lock!");
     }
@@ -143,8 +143,8 @@ public class AndroidEnvironment implements ExecutionEnvironmentInterface {
         }
         WifiManager.WifiLock wifiLock = (WifiManager.WifiLock) locks[0];
         PowerManager.WakeLock wakeLock = (PowerManager.WakeLock) locks[1];
-        wifiLock.release();
-        wakeLock.release();
+        if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+        if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
         Logger.getLogger().logLine("Released WIFI lock and partial wake lock!");
     }
 
@@ -160,8 +160,8 @@ public class AndroidEnvironment implements ExecutionEnvironmentInterface {
             }
             WifiManager.WifiLock wifiLock = (WifiManager.WifiLock) locks[0];
             PowerManager.WakeLock wakeLock = (PowerManager.WakeLock) locks[1];
-            wifiLock.release();
-            wakeLock.release();
+            if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
             Logger.getLogger().logLine("Released WIFI lock and partial wake lock!");
         }
     }

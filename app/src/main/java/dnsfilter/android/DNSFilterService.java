@@ -60,6 +60,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import dnsfilter.ConfigurationAccess;
 import dnsfilter.DNSCommunicator;
@@ -298,62 +301,78 @@ public class DNSFilterService extends VpnService  {
 			thread = Thread.currentThread();
 
 			try {
-				int max_resolvers  = Integer.parseInt(DNSFilterManager.getInstance().getConfig().getProperty("maxResolverCount", "100"));;
-				while (!stopped) {
-					byte[] data = new byte[DNSServer.getBufSize()];
+				int max_resolvers  = Integer.parseInt(DNSFilterManager.getInstance().getConfig().getProperty("maxResolverCount", "100"));
+				int corePool = Math.min(4, Math.max(1, max_resolvers));
+				ThreadPoolExecutor resolverPool = new ThreadPoolExecutor(
+						corePool,
+						Math.max(corePool, max_resolvers),
+						30L,
+						TimeUnit.SECONDS,
+						new LinkedBlockingQueue<Runnable>(max_resolvers),
+						new ThreadPoolExecutor.DiscardPolicy());
+				resolverPool.allowCoreThreadTimeOut(true);
 
-					int length = in.read(data);
+				int bufSize = DNSServer.getBufSize();
+				byte[] data = new byte[bufSize];
+				try {
+					while (!stopped) {
+						int length = in.read(data);
 
-					if (stopped)
-						break;
+						if (stopped)
+							break;
 
-					boolean skip = false;
-					if (DNSResolver.getResolverCount()>max_resolvers) {
-						Logger.getLogger().message("Max resolver count reached: "+max_resolvers);
-						skip = true;
-					}
+						boolean skip = false;
+						if (DNSResolver.getResolverCount()>max_resolvers) {
+							Logger.getLogger().message("Max resolver count reached: "+max_resolvers);
+							skip = true;
+						}
 
-					if (length > 0) {
-						try {
-							IPPacket parsedIP = new IPPacket(data, 0, length);
-							if (parsedIP.getVersion() == 6) {
-								if (DNSProxyActivity.debug) { //IPV6 Debug Logging
-									Logger.getLogger().logLine("!!!IPV6 packet!!! Protocol:" + parsedIP.getProt());
-									Logger.getLogger().logLine("SourceAddress:" + IPPacket.int2ip(parsedIP.getSourceIP()));
-									Logger.getLogger().logLine("DestAddress:" + IPPacket.int2ip(parsedIP.getDestIP()));
-									Logger.getLogger().logLine("TTL:" + parsedIP.getTTL());
-									Logger.getLogger().logLine("Length:" + parsedIP.getLength());
-									if (parsedIP.getProt() == 0) {
-										Logger.getLogger().logLine("Hopp by hopp header");
-										Logger.getLogger().logLine("NextHeader:" + (data[40] & 0xff));
-										Logger.getLogger().logLine("Hdr Ext Len:" + (data[41] & 0xff));
-										if ((data[40] & 0xff) == 58) // ICMP
-											Logger.getLogger().logLine("Received ICMP IPV6 packet type:" + (data[48] & 0xff));
+						if (length > 0) {
+							try {
+								IPPacket parsedIP = new IPPacket(data, 0, length);
+								if (parsedIP.getVersion() == 6) {
+									if (DNSProxyActivity.debug) { //IPV6 Debug Logging
+										Logger.getLogger().logLine("!!!IPV6 packet!!! Protocol:" + parsedIP.getProt());
+										Logger.getLogger().logLine("SourceAddress:" + IPPacket.int2ip(parsedIP.getSourceIP()));
+										Logger.getLogger().logLine("DestAddress:" + IPPacket.int2ip(parsedIP.getDestIP()));
+										Logger.getLogger().logLine("TTL:" + parsedIP.getTTL());
+										Logger.getLogger().logLine("Length:" + parsedIP.getLength());
+										if (parsedIP.getProt() == 0) {
+											Logger.getLogger().logLine("Hopp by hopp header");
+											Logger.getLogger().logLine("NextHeader:" + (data[40] & 0xff));
+											Logger.getLogger().logLine("Hdr Ext Len:" + (data[41] & 0xff));
+											if ((data[40] & 0xff) == 58) // ICMP
+												Logger.getLogger().logLine("Received ICMP IPV6 packet type:" + (data[48] & 0xff));
+										}
 									}
 								}
-							}
-							if (parsedIP.checkCheckSum() != 0)
-								throw new IOException("IP header checksum error!");
+								if (parsedIP.checkCheckSum() != 0)
+									throw new IOException("IP header checksum error!");
 
-							if (parsedIP.getProt() == 1) {
-								if (DNSProxyActivity.debug) Logger.getLogger().logLine("Received ICMP packet type:" + (data[20] & 0xff));
-							}
-							if (parsedIP.getProt() == 17) {
+								if (parsedIP.getProt() == 1) {
+									if (DNSProxyActivity.debug) Logger.getLogger().logLine("Received ICMP packet type:" + (data[20] & 0xff));
+								}
+								if (parsedIP.getProt() == 17) {
 
-								UDPPacket parsedPacket = new UDPPacket(data, 0, length);
-								if (parsedPacket.checkCheckSum() != 0)
-									throw new IOException("UDP packet checksum error!");
+									UDPPacket parsedPacket = new UDPPacket(data, 0, length);
+									if (parsedPacket.checkCheckSum() != 0)
+										throw new IOException("UDP packet checksum error!");
 
-								if (!skip)
-									new Thread(new DNSResolver(parsedPacket, out)).start();
+									if (!skip) {
+										resolverPool.execute(new DNSResolver(parsedPacket, out));
+										data = new byte[bufSize];
+									}
+								}
+							} catch (IOException e) {
+								Logger.getLogger().logLine("IOEXCEPTION: " + e.toString());
+							} catch (Exception e) {
+								Logger.getLogger().logException(e);
 							}
-						} catch (IOException e) {
-							Logger.getLogger().logLine("IOEXCEPTION: " + e.toString());
-						} catch (Exception e) {
-							Logger.getLogger().logException(e);
-						}
-					} else if (!blocking)
-						Thread.sleep(1000);
+						} else if (!blocking)
+							Thread.sleep(1000);
+					}
+				} finally {
+					resolverPool.shutdownNow();
 				}
 
 			} catch (Exception e) {

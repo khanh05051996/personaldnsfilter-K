@@ -30,7 +30,8 @@ public class KeepAliveHelper {
     public static final int RESTART_JOB_ID = 1002;
     private static final int WATCHDOG_ALARM_REQ_CODE = 2001;
     private static final int RESTART_ALARM_REQ_CODE = 2002;
-    private static final long WATCHDOG_INTERVAL_MS = 15 * 60 * 1000L; // 15 minutes
+    private static final long WATCHDOG_INTERVAL_MS = 30 * 60 * 1000L; // 30 minutes
+    private static final long WATCHDOG_FLEX_MS = 10 * 60 * 1000L;     // 10 minutes flex
 
     private static SharedPreferences getPrefs(Context context) {
         return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -83,7 +84,7 @@ public class KeepAliveHelper {
     }
 
     public static void scheduleNextAlarmWatchdog(Context context) {
-        scheduleAlarmWatchdog(context.getApplicationContext(), WATCHDOG_INTERVAL_MS, WATCHDOG_ALARM_REQ_CODE);
+        scheduleAlarmWatchdog(context.getApplicationContext(), WATCHDOG_INTERVAL_MS, WATCHDOG_ALARM_REQ_CODE, false);
     }
 
     public static void schedulePeriodicJob(Context context) {
@@ -94,18 +95,21 @@ public class KeepAliveHelper {
             JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
             if (scheduler == null) return;
 
-            JobInfo job = new JobInfo.Builder(WATCHDOG_JOB_ID,
+            JobInfo.Builder builder = new JobInfo.Builder(WATCHDOG_JOB_ID,
                     new ComponentName(context, StartServiceJobService.class))
-                    .setPeriodic(WATCHDOG_INTERVAL_MS)
-                    .setPersisted(true)
-                    .build();
-            scheduler.schedule(job);
+                    .setPersisted(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                builder.setPeriodic(WATCHDOG_INTERVAL_MS, WATCHDOG_FLEX_MS);
+            } else {
+                builder.setPeriodic(WATCHDOG_INTERVAL_MS);
+            }
+            scheduler.schedule(builder.build());
         } catch (Exception e) {
             Logger.getLogger().logLine("Watchdog JobScheduler failed: " + e.getMessage());
         }
     }
 
-    public static void scheduleAlarmWatchdog(Context context, long delayMs, int requestCode) {
+    public static void scheduleAlarmWatchdog(Context context, long delayMs, int requestCode, boolean wakeup) {
         try {
             AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
             if (am == null) return;
@@ -117,15 +121,18 @@ public class KeepAliveHelper {
             }
             PendingIntent pi = PendingIntent.getBroadcast(context, requestCode, intent, flags);
             long triggerAt = SystemClock.elapsedRealtime() + delayMs;
+            int alarmType = wakeup ? AlarmManager.ELAPSED_REALTIME_WAKEUP : AlarmManager.ELAPSED_REALTIME;
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                    am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi);
+                if (!wakeup) {
+                    am.setAndAllowWhileIdle(alarmType, triggerAt, pi);
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
+                    am.setAndAllowWhileIdle(alarmType, triggerAt, pi);
                 } else {
-                    am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi);
+                    am.setExactAndAllowWhileIdle(alarmType, triggerAt, pi);
                 }
             } else {
-                am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi);
+                am.set(alarmType, triggerAt, pi);
             }
         } catch (Exception e) {
             Logger.getLogger().logLine("Watchdog AlarmManager failed: " + e.getMessage());
@@ -137,7 +144,7 @@ public class KeepAliveHelper {
         if (!shouldRun(appCtx)) {
             return;
         }
-        scheduleAlarmWatchdog(appCtx, 2000L, RESTART_ALARM_REQ_CODE);
+        scheduleAlarmWatchdog(appCtx, 2000L, RESTART_ALARM_REQ_CODE, true);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             try {
