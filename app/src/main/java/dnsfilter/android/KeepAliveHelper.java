@@ -145,21 +145,41 @@ public class KeepAliveHelper {
             return;
         }
         scheduleAlarmWatchdog(appCtx, 2000L, RESTART_ALARM_REQ_CODE, true);
+        scheduleExpeditedRestartJob(appCtx);
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+    public static void scheduleExpeditedRestartJob(Context context) {
+        Context appCtx = context.getApplicationContext();
+        if (!shouldRun(appCtx) || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            return;
+        }
+        JobScheduler scheduler = (JobScheduler) appCtx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+        if (scheduler == null) {
+            return;
+        }
+        ComponentName component = new ComponentName(appCtx, StartServiceJobService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                JobScheduler scheduler = (JobScheduler) appCtx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-                if (scheduler != null) {
-                    JobInfo job = new JobInfo.Builder(RESTART_JOB_ID,
-                            new ComponentName(appCtx, StartServiceJobService.class))
-                            .setMinimumLatency(1000L)
-                            .setOverrideDeadline(3000L)
-                            .build();
-                    scheduler.schedule(job);
-                }
+                // Do not combine setExpedited(true) with setMinimumLatency() or setOverrideDeadline()
+                JobInfo expeditedJob = new JobInfo.Builder(RESTART_JOB_ID, component)
+                        .setExpedited(true)
+                        .setBackoffCriteria(15_000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+                        .build();
+                scheduler.schedule(expeditedJob);
+                return;
             } catch (Exception e) {
-                Logger.getLogger().logLine("Immediate restart JobScheduler failed: " + e.getMessage());
+                Logger.getLogger().logLine("Expedited restart JobScheduler failed, falling back: " + e.getMessage());
             }
+        }
+        try {
+            JobInfo fallbackJob = new JobInfo.Builder(RESTART_JOB_ID, component)
+                    .setMinimumLatency(1000L)
+                    .setOverrideDeadline(3000L)
+                    .setBackoffCriteria(15_000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+                    .build();
+            scheduler.schedule(fallbackJob);
+        } catch (Exception e) {
+            Logger.getLogger().logLine("Immediate restart JobScheduler failed: " + e.getMessage());
         }
     }
 

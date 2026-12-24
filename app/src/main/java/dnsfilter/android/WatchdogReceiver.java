@@ -20,7 +20,10 @@ public class WatchdogReceiver extends BroadcastReceiver {
 
         if (DNSFilterService.SERVICE == null) {
             Logger.getLogger().logLine("WatchdogReceiver: DNSFilterService not running, attempting restart...");
-            KeepAliveHelper.tryStartService(appCtx);
+            boolean started = KeepAliveHelper.tryStartService(appCtx);
+            if (!started) {
+                KeepAliveHelper.scheduleExpeditedRestartJob(appCtx);
+            }
         }
 
         // Re-schedule next periodic watchdog alarm without resetting JobScheduler cadence
