@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 
         <dnsfilter.android.PaddedCheckBox
             xmlns:android="http://schemas.android.com/apk/res/android"
@@ -8,7 +8,7 @@
             android:layout_marginTop="0dp"
             android:button="@drawable/custom_checkbox"
             android:checked="false"
-            android:textColor="#424242"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp">
         </dnsfilter.android.PaddedCheckBox>
 

@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.phttpp.TitleBar" parent="android:Theme">
-        <item name="android:windowTitleBackgroundStyle">@style/windowTitleBackgroundStyle</item>
-        <item name="android:actionBarStyle">@style/appActionBarStyle</item>
-        <item name="android:windowTitleStyle">@style/windowTitleStyle</item>
-        <item name="android:windowTitleSize">50dip</item>
+    <style name="Theme.phttpp.TitleBar" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/md_theme_primary</item>
+        <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_onPrimaryContainer</item>
+        <item name="colorSecondaryContainer">@color/md_theme_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_onSecondaryContainer</item>
+        <item name="android:colorBackground">@color/md_theme_surface</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
+        <item name="colorOutline">@color/md_theme_outline</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
         <item name="android:homeAsUpIndicator">@drawable/nav_back_icon</item>
     </style>
 
-    <style name="Theme.dialog.TitleBar" parent="@android:style/Theme.Dialog">
-        <item name="android:windowTitleStyle">@style/windowTitleStyle</item>
-        <item name="android:windowTitleSize">50dip</item>
+    <style name="Theme.dialog.TitleBar" parent="ThemeOverlay.Material3.MaterialAlertDialog">
     </style>
 
-    <style name="Theme.phttpp.TitleBar.DNSConfig" parent="android:Theme.Holo">
-        <item name="android:windowTitleBackgroundStyle">@style/windowTitleBackgroundStyle</item>
-        <item name="android:actionBarStyle">@style/appActionBarStyle</item>
-        <item name="android:windowTitleStyle">@style/windowTitleStyle</item>
-        <item name="android:windowTitleSize">50dip</item>
-        <item name="android:homeAsUpIndicator">@drawable/nav_back_icon</item>
+    <style name="Theme.phttpp.TitleBar.DNSConfig" parent="Theme.phttpp.TitleBar">
     </style>
 </resources>

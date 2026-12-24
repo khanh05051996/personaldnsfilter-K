@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Dark fallback palette (Teal/Cyan seed) -->
+    <color name="md_theme_primary">#4FD8EB</color>
+    <color name="md_theme_onPrimary">#00363D</color>
+    <color name="md_theme_primaryContainer">#004F58</color>
+    <color name="md_theme_onPrimaryContainer">#97F0FF</color>
+    <color name="md_theme_secondaryContainer">#334B4F</color>
+    <color name="md_theme_onSecondaryContainer">#CDE7EC</color>
+    <color name="md_theme_surface">#0E1415</color>
+    <color name="md_theme_surfaceContainerLow">#171D1E</color>
+    <color name="md_theme_surfaceContainer">#1B2122</color>
+    <color name="md_theme_surfaceContainerHigh">#252B2C</color>
+    <color name="md_theme_onSurface">#DEE3E5</color>
+    <color name="md_theme_onSurfaceVariant">#BFC8CA</color>
+    <color name="md_theme_outline">#899294</color>
+    <color name="md_theme_outlineVariant">#3F484A</color>
+
+    <!-- Legacy color aliases preserved for compatibility -->
+    <color name="colorPrimary">#4FD8EB</color>
+    <color name="colorPrimaryDark">#004F58</color>
+    <color name="colorAccent">#4FD8EB</color>
+    <color name="colorGray">#3F484A</color>
+    <color name="colorGrayRipple">#334B4F</color>
+    <color name="colorIcon">#DEE3E5</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="colorGrayBorder">#3F484A</color>
+    <color name="colorSuccess">#66BB6A</color>
+    <color name="colorFailure">#EF5350</color>
+</resources>

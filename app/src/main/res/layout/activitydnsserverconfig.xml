@@ -1,58 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="?android:attr/colorBackground"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorSurface"
+        app:titleTextColor="?attr/colorOnSurface"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:title="@string/dnsCfgConfigDialogTitle" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.95"
+        android:layout_weight="1"
         android:orientation="vertical">
 
         <dnsfilter.android.PaddedCheckBox
             android:id="@+id/manualDNSCheck"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="0dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="0dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:button="@drawable/custom_switch"
             android:checked="false"
             android:text="@string/manualDNSCheck"
-            android:textColor="#424242" />
+            android:textColor="?attr/colorOnSurface" />
 
         <dnsfilter.android.PaddedCheckBox
             android:id="@+id/manualDNSRawModeCheckbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
+            android:layout_marginStart="16dp"
             android:button="@drawable/custom_switch"
             android:checked="false"
             android:singleLine="true"
             android:text="@string/rawEditMode"
-            android:textColor="#424242" />
+            android:textColor="?attr/colorOnSurface" />
 
         <dnsfilter.android.PaddedCheckBox
             android:id="@+id/showCommentedLinesCheckbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
+            android:layout_marginStart="16dp"
             android:button="@drawable/custom_switch"
             android:checked="true"
             android:singleLine="true"
             android:text="@string/showCommentedLines"
-            android:textColor="#424242" />
+            android:textColor="?attr/colorOnSurface" />
 
         <ListView
             android:id="@+id/manualDNSList"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_margin="6dp"
+            android:layout_margin="8dp"
             android:divider="@drawable/divider_custom"
             android:fadeScrollbars="false"
             android:focusable="true"
@@ -63,16 +73,16 @@
             android:id="@+id/manualDNSEditText"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="15dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="15dp"
-            android:background="#E8EBED"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/text_view"
             android:gravity="top"
             android:inputType="textMultiLine|textNoSuggestions"
             android:minWidth="200dp"
-            android:padding="8dp"
+            android:padding="12dp"
             android:scrollHorizontally="true"
-            android:textColor="#424242"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:typeface="monospace" />
 
@@ -81,36 +91,28 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop ="10dp"
-        android:layout_weight="0.05"
-        android:background="#ffffff"
-        android:orientation="vertical">
+        android:paddingVertical="10dp"
+        android:background="?attr/colorSurfaceContainerLow">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/restoreDefaultBtn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:layout_marginHorizontal="15dp"
-            android:background="@drawable/custom_round_button"
-            android:fontFamily="sans-serif-medium"
-            android:padding="10dp"
+            android:layout_marginHorizontal="16dp"
             android:text="@string/restoreDefault"
-            android:textAllCaps="true"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textAllCaps="false" />
 
         <ImageButton
             android:id="@+id/applyNewConfigurationButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_alignParentEnd="true"
-            android:layout_marginHorizontal="15dp"
+            android:layout_marginHorizontal="16dp"
             android:layout_centerVertical="true"
             android:background="@drawable/custom_round_button"
-            android:fontFamily="sans-serif-medium"
             android:padding="12dp"
             android:src="@drawable/done" />
     </RelativeLayout>

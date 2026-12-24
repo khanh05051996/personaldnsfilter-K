@@ -1,55 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
-    android:background="#ffffff"
+    android:background="?android:attr/colorBackground"
     android:focusable="true"
     android:focusableInTouchMode="true"
-    android:orientation="vertical"
-    android:weightSum="1">
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="?attr/colorSurface"
+        app:titleTextColor="?attr/colorOnSurface"
+        app:title="personalDNSfilter" />
 
     <LinearLayout
         android:id="@+id/main"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.95"
+        android:layout_weight="1"
         android:orientation="vertical">
 
         <RelativeLayout
             android:id="@+id/relLayout1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:paddingTop="10dp">
+            android:layout_marginTop="4dp"
+            android:paddingTop="4dp">
 
             <TextView
                 android:id="@+id/textView1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginStart="16dp"
                 android:text="@string/dnsLabel"
                 android:textStyle="bold"
-                android:textColor="#424242" />
+                android:textColor="?attr/colorOnSurface" />
 
             <TextView
                 android:id="@+id/dnsField"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="7dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="16dp"
                 android:layout_toEndOf="@+id/textView1"
-                android:layout_weight="0"
                 android:background="@drawable/text_view"
                 android:drawableEnd="@drawable/edit_pen"
+                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:maxLength="64"
-                android:padding="10dp"
-                android:textColor="#424242" />
-
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:textColor="?attr/colorOnSurface" />
 
         </RelativeLayout>
 
@@ -63,54 +72,49 @@
                 android:id="@+id/relLayout2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:paddingTop="0dp">
+                android:layout_marginTop="4dp">
 
                 <dnsfilter.android.PaddedCheckBox
                     android:id="@+id/advancedConfigCheck"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="15dp"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_centerVertical="true"
                     android:button="@drawable/custom_settings"
                     android:checked="false"
                     android:text="@string/EnableConfigCheckBox"
-                    android:textColor="#424242" />
+                    android:textColor="?attr/colorOnSurface" />
 
                 <LinearLayout
                     android:id="@+id/linearLayout5"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
                     android:orientation="horizontal">
 
                     <Button
                         android:id="@+id/remoteCtrlBtn"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="10dp"
-                        android:layout_marginBottom="4dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginBottom="2dp"
                         android:background="@drawable/custom_round_button"
                         android:drawableStart="@drawable/remote_icon_outline"
                         android:gravity="center"
-                        android:padding="2dp"
-                        android:textColor="#424242">
-			
-			</Button>
-
+                        android:padding="6dp"
+                        android:textColor="?attr/colorOnPrimary" />
 
                     <Button
                         android:id="@+id/helpBtn"
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:layout_marginEnd="15dp"
-                        android:layout_marginBottom="4dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="2dp"
                         android:background="@drawable/custom_round_button"
                         android:gravity="center"
-                        android:padding="2dp"
-                        android:drawableStart="@drawable/help">
-
-                    </Button>
+                        android:padding="6dp"
+                        android:drawableStart="@drawable/help" />
                 </LinearLayout>
             </RelativeLayout>
 
@@ -119,129 +123,121 @@
                 android:background="@drawable/box_background"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="3dp"
-                android:layout_marginEnd="15dp"
-                android:layout_marginBottom="3dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="4dp"
                 android:scrollbarSize="5dp"
                 android:overScrollMode="never"
                 android:scrollbarThumbVertical="@drawable/scroll_bar">
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:paddingVertical="4dp"
                     android:orientation="vertical">
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/editFilterLoad"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="3dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="2dp"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/editFilterLoadCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/editAdditionalHosts"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/editAdditionalHostsCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/appWhitelist"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/appWhitelistCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/backupRestoreChk"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/cfgBackupRestore"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/manuallyEditConfChk"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/manuallyEditConfChk"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/cloakProtectCheck"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/cnameCloakingConfig"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/proxyModeCheck"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/proxyModeCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/proxyLocalOnlyCheck"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/proxyLocalOnlyCheckbox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/rootModeCheck"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
+                        android:layout_marginStart="12dp"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/rootModeCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/keepAwakeCheck"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="0dp"
-                        android:layout_marginBottom="3dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginBottom="2dp"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/keepAwakeCheckBox"
-                        android:textColor="#424242" />
+                        android:textColor="?attr/colorOnSurface" />
                 </LinearLayout>
             </ScrollView>
 
@@ -250,65 +246,64 @@
                 android:background="@drawable/box_background"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="3dp"
-                android:layout_marginEnd="15dp"
-                android:layout_marginBottom="15dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="12dp"
                 android:orientation="vertical"
-                android:paddingBottom="15dp">
+                android:paddingBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="15dp"
-                        android:layout_marginBottom="15dp"
-                        android:paddingEnd="7dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="12dp"
+                        android:paddingEnd="8dp"
                         android:text="@string/filterUpdateDays"
-                        android:textColor="#424242"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="14sp" />
 
                     <EditText
                         android:id="@+id/filterloadinterval"
-                        android:layout_width="42dp"
+                        android:layout_width="52dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="15dp"
-                        android:background="#DEE2E6"
+                        android:background="@drawable/text_view"
                         android:gravity="center"
                         android:inputType="number"
+                        android:paddingVertical="4dp"
                         android:text="14"
-                        android:textColor="#424242"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="14sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp">
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="0dp"
-                        android:layout_marginTop="5dp"
-                        android:paddingEnd="7dp"
+                        android:paddingEnd="8dp"
                         android:text="@string/category"
-                        android:textColor="#424242"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="14sp" />
 
                     <Button
                         android:id="@+id/CategoryDown"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="0dp"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginBottom="3dp"
-                        android:layout_weight="0.09"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
+                        android:layout_weight="0.12"
                         android:background="@drawable/custom_button"
                         android:drawableStart="@drawable/arrow_left"
                         android:paddingTop="4dp"
@@ -319,22 +314,22 @@
                         android:id="@+id/categoryFilter"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:layout_weight="0.82"
-                        android:background="#DEE2E6"
+                        android:layout_marginHorizontal="6dp"
+                        android:layout_weight="0.76"
+                        android:background="@drawable/text_view"
                         android:gravity="center"
+                        android:paddingVertical="6dp"
                         android:text="All Active"
-                        android:textColor="#424242"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="14sp" />
 
                     <Button
                         android:id="@+id/CategoryUp"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="0dp"
-                        android:layout_marginTop="5dp"
-                        android:layout_marginBottom="3dp"
-                        android:layout_weight="0.09"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="4dp"
+                        android:layout_weight="0.12"
                         android:background="@drawable/custom_button"
                         android:drawableEnd="@drawable/arrow_right"
                         android:paddingTop="4dp"
@@ -347,179 +342,141 @@
                     android:layout_height="0dp"
                     android:layout_weight="0.9"
                     android:orientation="vertical">
-                <ScrollView
-                    android:layout_width="fill_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="10dp"
-                    android:scrollbarSize="5dp"
-                    android:overScrollMode="never"
-                    android:scrollbars="none">
-
-                    <TableLayout
-                        android:id="@+id/filtercfgtable"
+                    <ScrollView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
+                        android:scrollbarSize="5dp"
+                        android:overScrollMode="never"
+                        android:scrollbars="none">
 
-                        <TableRow
+                        <TableLayout
+                            android:id="@+id/filtercfgtable"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:paddingTop="10dp">
+                            android:layout_height="wrap_content">
 
-                            <TextView
-                                android:layout_width="0dp"
+                            <TableRow
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight=".14"
-                                android:paddingStart="0dp"
-                                android:text="@string/active"
-                                android:singleLine="true"
-                                android:textColor="#424242"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                android:layout_weight="1"
+                                android:paddingTop="10dp">
 
-                            <TextView android:visibility="gone"></TextView>
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight=".14"
+                                    android:paddingStart="0dp"
+                                    android:text="@string/active"
+                                    android:singleLine="true"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight=".3"
-                                android:paddingStart="10dp"
-                                android:text="@string/name"
-                                android:textColor="#424242"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                <TextView android:visibility="gone" />
 
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight=".6"
-                                android:paddingStart="10dp"
-                                android:text="@string/URL"
-                                android:textColor="#424242"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight=".3"
+                                    android:paddingStart="10dp"
+                                    android:text="@string/name"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_marginStart="10dp"
-                                android:layout_marginEnd="10dp"
-                                android:layout_weight="0"
-                                android:drawableStart="@drawable/edit_pen"
-                                android:gravity="center"
-                                android:padding="2dp"
-                                android:textColor="#424242"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </TableRow>
-                    </TableLayout>
-                </ScrollView>
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight=".6"
+                                    android:paddingStart="10dp"
+                                    android:text="@string/URL"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_marginStart="10dp"
+                                    android:layout_marginEnd="10dp"
+                                    android:layout_weight="0"
+                                    android:drawableStart="@drawable/edit_pen"
+                                    android:gravity="center"
+                                    android:padding="2dp"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+                            </TableRow>
+                        </TableLayout>
+                    </ScrollView>
                 </LinearLayout>
-                <Button
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/restoreDefaultBtn"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_alignParentTop="true"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginHorizontal="6dp"
-                    android:layout_toStartOf="@id/applyNewConfigurationButton"
-                    android:background="@drawable/custom_round_button"
-                    android:fontFamily="sans-serif-medium"
-                    android:padding="10dp"
+                    android:layout_marginTop="8dp"
                     android:text="@string/restoreDefault"
-                    android:textAllCaps="true"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false" />
             </LinearLayout>
 
             <dnsfilter.android.PaddedCheckBox
                 android:id="@+id/enableAddFilter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="0dp"
+                android:layout_marginStart="16dp"
                 android:button="@drawable/custom_switch"
                 android:checked="true"
                 android:text="@string/EnableAdfilter"
-                android:textColor="#424242" />
+                android:textColor="?attr/colorOnSurface" />
 
             <dnsfilter.android.PaddedCheckBox
                 android:id="@+id/enableAutoStart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="0dp"
+                android:layout_marginStart="16dp"
                 android:button="@drawable/custom_switch"
                 android:checked="true"
                 android:text="@string/EnableAutoStart"
-                android:textColor="#424242" />
+                android:textColor="?attr/colorOnSurface" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/linearLayout2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:weightSum="1">
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"
+            android:paddingHorizontal="16dp"
+            android:orientation="horizontal">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/filterReloadBtn"
+                style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="4dp"
-                android:background="@drawable/custom_round_button"
-                android:fontFamily="sans-serif-medium"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/filterReloadBtnLabel"
-                android:textAllCaps="true"
-                android:textColor="#ffffff"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textAllCaps="false" />
 
-
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/startBtn"
+                style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="4dp"
-                android:background="@drawable/custom_round_button"
-                android:fontFamily="sans-serif-medium"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/startBtnLabel"
-                android:textAllCaps="true"
-                android:textColor="#ffffff"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textAllCaps="false" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/stopBtn"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="4dp"
-                android:background="@drawable/custom_round_button"
-                android:fontFamily="sans-serif-medium"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
                 android:text="@string/stopBtnLabel"
-                android:textAllCaps="true"
-                android:textColor="#ffffff"
-                android:textSize="11sp"
-                android:textStyle="bold"/>
+                android:textAllCaps="false" />
 
         </LinearLayout>
 
@@ -527,10 +484,10 @@
             android:id="@+id/addHostsScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="15dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:scrollbarSize="5dp"
             android:overScrollMode="never"
             android:scrollbarThumbVertical="@drawable/scroll_bar">
@@ -550,8 +507,8 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/text_view"
                     android:inputType="textMultiLine|textNoSuggestions"
-                    android:padding="10dp"
-                    android:textColor="#424242"
+                    android:padding="12dp"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp"
                     android:typeface="monospace"/>
             </HorizontalScrollView>
@@ -562,10 +519,10 @@
             android:id="@+id/manuallyEditScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="15dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:scrollbarSize="5dp"
             android:overScrollMode="never"
             android:scrollbarThumbVertical="@drawable/scroll_bar">
@@ -584,8 +541,8 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/text_view"
                     android:inputType="textMultiLine|textNoSuggestions"
-                    android:padding="10dp"
-                    android:textColor="#424242"
+                    android:padding="12dp"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="14sp"
                     android:typeface="monospace"/>
             </HorizontalScrollView>
@@ -595,10 +552,10 @@
             android:id="@+id/appWhiteListScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="15dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/box_background"
             android:overScrollMode="never"
             android:scrollbarSize="0dp"
@@ -609,7 +566,7 @@
                 android:id="@+id/appSelector"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:orientation="vertical" />
         </ScrollView>
 
@@ -617,91 +574,58 @@
             android:id="@+id/backupRestoreView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/box_background"
             android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="15dp"
-                android:layout_marginBottom="15dp"
+                android:padding="16dp"
                 android:orientation="vertical">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/backupBtn"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="15dp"
-                    android:background="@drawable/custom_round_button"
-                    android:fontFamily="sans-serif-medium"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/backupConfig"
-                    android:textAlignment="center"
-                    android:textAllCaps="true"
-                    android:textColor="#ffffff"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/RestoreBackupBtn"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="15dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@drawable/custom_round_button"
-                    android:fontFamily="sans-serif-medium"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/restoreBackup"
-                    android:textAlignment="center"
-                    android:textAllCaps="true"
-                    android:textColor="#ffffff"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/RestoreDefaultBtn"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/restoreDefault"
+                    android:textAllCaps="false" />
 
             </LinearLayout>
-
-            <Button
-                android:id="@+id/RestoreDefaultBtn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/custom_round_button"
-                android:fontFamily="sans-serif-medium"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
-                android:text="@string/restoreDefault"
-                android:textAlignment="center"
-                android:textAllCaps="true"
-                android:textColor="#ffffff"
-                android:textSize="11sp"
-                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/backupLog"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginEnd="10dp"
-                android:layout_marginBottom="10dp"
-                android:textColor="#424242"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
 
         </LinearLayout>
@@ -709,71 +633,65 @@
         <TextView
             android:id="@+id/scrolllock"
             android:layout_width="match_parent"
-            android:layout_height="15dp"
-            android:layout_marginStart="0dp"
-            android:layout_marginTop="0dp"
-            android:layout_marginEnd="0dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="16dp"
             android:layout_marginBottom="2dp"
             android:includeFontPadding="false"
-            android:background="#ffffff"
-            android:gravity="end"
-            android:textColor="#424242"
+            android:background="@android:color/transparent"
+            android:gravity="end|center_vertical"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textStyle="bold" />
 
         <LinearLayout
             android:id="@+id/copyfromlog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:weightSum="1">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="4dp"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/addFilterBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginBottom="0dp"
-                android:background="#777474"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/round_button_default"
                 android:fontFamily="sans-serif-medium"
-                android:padding="10dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
                 android:text="@string/addFilter"
-                android:textAllCaps="true"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
-
 
             <TextView
                 android:id="@+id/removeFilterBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="0dp"
-                android:layout_marginTop="0dp"
-                android:layout_marginBottom="0dp"
-                android:background="#777474"
+                android:background="@drawable/round_button_default"
                 android:fontFamily="sans-serif-medium"
-                android:padding="10dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
                 android:text="@string/removeFilter"
-                android:textAllCaps="true"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
         <ScrollView
             android:id="@+id/logScroll"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="3dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="15dp"
-            android:background="#E8EBED"
-            android:paddingEnd="0dp"
-            android:paddingStart="8dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/box_background"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
             android:scrollbarSize="5dp"
             android:overScrollMode="never"
             android:scrollbarThumbVertical="@drawable/scroll_bar">
@@ -782,13 +700,13 @@
                 android:id="@+id/logOutput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#E8EBED"
+                android:background="@android:color/transparent"
                 android:fadeScrollbars="true"
                 android:overScrollMode="never"
                 android:scrollbarAlwaysDrawVerticalTrack="true"
                 android:scrollbars="vertical"
                 android:text=""
-                android:textColor="#455a64"
+                android:textColor="?attr/colorOnSurface"
                 android:textIsSelectable="true"
                 android:textSize="14sp" />
         </ScrollView>
@@ -797,14 +715,15 @@
     <TextView
         android:id="@+id/link_field"
         android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:layout_marginBottom="0dp"
-        android:layout_weight="0.051"
-        android:background="#00BCD4"
+        android:layout_height="wrap_content"
+        android:minHeight="36dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:background="?attr/colorSurfaceContainerHigh"
         android:gravity="center"
         android:maxLines="2"
-        android:textColor="#455a64"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="12sp"
-        android:textColorHighlight="#00ffffff"
+        android:textColorHighlight="@android:color/transparent"
         android:visibility="visible" />
 </LinearLayout>

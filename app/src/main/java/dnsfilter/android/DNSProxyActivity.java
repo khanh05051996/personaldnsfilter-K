@@ -23,8 +23,13 @@
 package dnsfilter.android;
 
 import android.Manifest;
-import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -32,7 +37,6 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -63,7 +67,6 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -100,7 +103,7 @@ import util.TimeoutListener;
 import util.TimoutNotificator;
 
 
-public class DNSProxyActivity extends Activity
+public class DNSProxyActivity extends AppCompatActivity
 		implements OnClickListener,
 		LoggerInterface,
 		TextWatcher,
@@ -338,9 +341,10 @@ public class DNSProxyActivity extends Activity
 
 	@Override
 	public void setTitle(CharSequence title) {
-		if (Build.VERSION.SDK_INT >= 35)
-			titleView.setText(title);
-		else super.setTitle(title);
+		if (getSupportActionBar() != null)
+			getSupportActionBar().setTitle(title);
+		else
+			super.setTitle(title);
 	}
 
 	/**
@@ -380,77 +384,28 @@ public class DNSProxyActivity extends Activity
 			DISPLAY_WIDTH = ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getWidth();
 			DISPLAY_HEIGTH= ((WindowManager) getSystemService(WINDOW_SERVICE)).getDefaultDisplay().getHeight();
 
+			EdgeToEdge.enable(this);
+
 			MsgTO.setActivity(this);
 			INSTANCE = this;
 
-			if (Build.VERSION.SDK_INT >= 21) {
-				Window window = this.getWindow();
-				window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-				window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-				window.setStatusBarColor(this.getResources().getColor(R.color.colorPrimary));
-				getWindow().setNavigationBarColor(getResources().getColor(R.color.colorPrimary));
-			}
-
-			if (Build.VERSION.SDK_INT >= 35) { // in API >= 35 app intersects with status and navigation bar.
-				requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-				View rootView = findViewById(android.R.id.content);
-
-				rootView.setOnApplyWindowInsetsListener((v, insets) -> {
-					Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-					v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-					return insets;
-				});
-			}
-
 			setContentView(R.layout.main);
 
-			if (Build.VERSION.SDK_INT >= 35) { // add custom title as activity title was removed above for API >=35
-				// 1. current Content-Root
-				ViewGroup content = findViewById(android.R.id.content);
-				if (content == null) return;
+			MaterialToolbar topAppBar = findViewById(R.id.topAppBar);
+			setSupportActionBar(topAppBar);
 
-				if (content.getChildCount() == 0) return;
-				View oldRoot = content.getChildAt(0);
-				content.removeAllViews();
-
-				// 3. create new container
-				LinearLayout wrapper = new LinearLayout(this);
-				wrapper.setOrientation(LinearLayout.VERTICAL);
-				wrapper.setLayoutParams(new ViewGroup.LayoutParams(
-						ViewGroup.LayoutParams.MATCH_PARENT,
-						ViewGroup.LayoutParams.MATCH_PARENT
-				));
-
-				// 4. add custom title on API >=35 as build in title is removed
-				titleView = new TextView(this);
-				titleView.setText("personalDNSfilter");
-				titleView.setTextSize(16);
-				titleView.setSingleLine(true);
-				titleView.setEllipsize(TextUtils.TruncateAt.END);
-				titleView.setMaxLines(1);
-				titleView.setTypeface(null, Typeface.BOLD);
-				titleView.setPadding(32, 32, 32, 32);
-				titleView.setBackgroundColor(Color.parseColor("#00BCD4"));
-				titleView.setTextColor(Color.parseColor("#FFFFFF"));
-
-				LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-						ViewGroup.LayoutParams.MATCH_PARENT,
-						ViewGroup.LayoutParams.WRAP_CONTENT
-				);
-
-				// 5. add old UI below
-				LinearLayout.LayoutParams oldLp = new LinearLayout.LayoutParams(
-						ViewGroup.LayoutParams.MATCH_PARENT,
-						0,
-						1f
-				);
-
-				wrapper.addView(titleView, titleLp);
-				wrapper.addView(oldRoot, oldLp);
-
-				// 6. add the wrapper
-				content.addView(wrapper);
+			View rootContainer = findViewById(R.id.rootContainer);
+			if (rootContainer != null) {
+				ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (v, insets) -> {
+					androidx.core.graphics.Insets bars = insets.getInsets(
+							WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+					);
+					if (topAppBar != null) {
+						topAppBar.setPadding(bars.left, bars.top, bars.right, 0);
+					}
+					v.setPadding(bars.left, 0, bars.right, bars.bottom);
+					return WindowInsetsCompat.CONSUMED;
+				});
 			}
 
 			//log view init
@@ -787,7 +742,8 @@ public class DNSProxyActivity extends Activity
 			if (code.equals(""))
 				return;
 
-			final AlertDialog.Builder builder = new AlertDialog.Builder(this).setCancelable(false);
+			final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this);
+			builder.setCancelable(false);
 
 			builder.setTitle("Passcode required!");
 			final EditText input = new EditText(this);
@@ -1109,8 +1065,8 @@ public class DNSProxyActivity extends Activity
 					}
 
 					//Log formatting
-					filterLogFormat = config.getConfigValue("filterLogFormat", "<font color='#E53935'>($CONTENT)</font>");
-					acceptLogFormat = config.getConfigValue("acceptLogFormat", "<font color='#43A047'>($CONTENT)</font>");
+					filterLogFormat = config.getConfigValue("filterLogFormat", "<font color='#EF5350'>($CONTENT)</font>");
+					acceptLogFormat = config.getConfigValue("acceptLogFormat", "<font color='#66BB6A'>($CONTENT)</font>");
 					fwdLogFormat = config.getConfigValue("fwdLogFormat", "<font color='#FFB300'>($CONTENT)</font>");
 					normalLogFormat = config.getConfigValue("normalLogFormat","($CONTENT)");
 

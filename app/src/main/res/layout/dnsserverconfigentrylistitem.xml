@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -37,7 +37,7 @@
             android:layout_marginStart="8dp"
             android:layout_toEndOf="@id/isActiveEntryCheckbox"
             android:background="@drawable/ripple_transparent_button"
-            android:textColor="#424242"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="16sp" />
 
         <TextView
@@ -50,7 +50,7 @@
             android:layout_toStartOf="@id/portText"
             android:layout_toEndOf="@id/protocolText"
             android:gravity="center_vertical"
-            android:textColor="#424242"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="16sp" />
 
         <TextView
@@ -62,7 +62,7 @@
             android:layout_centerVertical="true"
             android:layout_toStartOf="@id/testEntryButton"
             android:gravity="center_vertical"
-            android:textColor="#424242"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="16sp" />
 
         <ImageButton

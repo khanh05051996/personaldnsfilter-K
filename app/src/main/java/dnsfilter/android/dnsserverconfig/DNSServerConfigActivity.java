@@ -1,24 +1,17 @@
 package dnsfilter.android.dnsserverconfig;
 
-import android.app.ActionBar;
-import android.app.Activity;
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.google.android.material.appbar.MaterialToolbar;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.Insets;
-import android.graphics.Typeface;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.text.TextUtils;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowInsets;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,7 +19,7 @@ import android.widget.Toast;
 import dnsfilter.android.PaddedCheckBox;
 import dnsfilter.android.R;
 
-public class DNSServerConfigActivity extends Activity implements DNSServerConfigView {
+public class DNSServerConfigActivity extends AppCompatActivity implements DNSServerConfigView {
 
     private DNSServerConfigPresenter presenter;
 
@@ -47,70 +40,28 @@ public class DNSServerConfigActivity extends Activity implements DNSServerConfig
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        if (Build.VERSION.SDK_INT >= 35) { // on API >=35 activity intersects with system and Navigation bar)
-            requestWindowFeature(Window.FEATURE_NO_TITLE);
-
-            View rootView = findViewById(android.R.id.content);
-
-            rootView.setOnApplyWindowInsetsListener((v, insets) -> {
-                Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
-            });
-        }
+        EdgeToEdge.enable(this);
 
         setContentView(R.layout.activitydnsserverconfig);
 
-        if (Build.VERSION.SDK_INT >= 35) { //add custom title as activity title is removed above
-            // 1. get current content
-            ViewGroup content = findViewById(android.R.id.content);
-            if (content == null) return;
+        MaterialToolbar topAppBar = findViewById(R.id.topAppBar);
+        setSupportActionBar(topAppBar);
 
-            // 2. current root
-            if (content.getChildCount() == 0) return;
-            View oldRoot = content.getChildAt(0);
-            content.removeAllViews();
-
-            // 3. New Container creation (vertikal)
-            LinearLayout wrapper = new LinearLayout(this);
-            wrapper.setOrientation(LinearLayout.VERTICAL);
-            wrapper.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
-            ));
-
-            // 4. add custom title on API >=35 as build in title is removed
-            titleView = new TextView(this);;
-            titleView.setTextSize(16);
-            titleView.setSingleLine(true);
-            titleView.setEllipsize(TextUtils.TruncateAt.END);
-            titleView.setMaxLines(1);
-            titleView.setTypeface(null, Typeface.BOLD);
-            titleView.setPadding(32, 32, 32, 32);
-            titleView.setBackgroundColor(Color.parseColor("#00BCD4"));
-            titleView.setTextColor(Color.parseColor("#FFFFFF"));
-
-            LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-
-            // 5. add old UI below
-            LinearLayout.LayoutParams oldLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    0,
-                    1f
-            );
-
-            wrapper.addView(titleView, titleLp);
-            wrapper.addView(oldRoot, oldLp);
-
-            // 6. add the wrapper
-            content.addView(wrapper);
+        View rootContainer = findViewById(R.id.rootContainer);
+        if (rootContainer != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (v, insets) -> {
+                androidx.core.graphics.Insets bars = insets.getInsets(
+                        WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+                );
+                if (topAppBar != null) {
+                    topAppBar.setPadding(bars.left, bars.top, bars.right, 0);
+                }
+                v.setPadding(bars.left, 0, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
         }
 
-        setupActionBar();
+        setupActionBar(topAppBar);
         findViews();
 
         presenter = new DNSServerConfigPresenterImpl(this, this, savedInstanceState);
@@ -124,19 +75,13 @@ public class DNSServerConfigActivity extends Activity implements DNSServerConfig
         presenter.onChangedShowCommentedLinesCheckbox(showCommentedLinesCheckbox.isChecked());
     }
 
-    private void setupActionBar() {
-        if (Build.VERSION.SDK_INT >= 21) {
-            Window window = this.getWindow();
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-            window.setStatusBarColor(this.getResources().getColor(R.color.colorPrimary));
-            getWindow().setNavigationBarColor(getResources().getColor(R.color.colorPrimary));
+    private void setupActionBar(MaterialToolbar topAppBar) {
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.dnsCfgConfigDialogTitle);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
-        if (Build.VERSION.SDK_INT >= 35) {
-            titleView.setText(R.string.dnsCfgConfigDialogTitle);
-        } else {
-            ActionBar bar = getActionBar();
-            bar.setTitle(R.string.dnsCfgConfigDialogTitle);
+        if (topAppBar != null) {
+            topAppBar.setNavigationOnClickListener(v -> finish());
         }
     }
 

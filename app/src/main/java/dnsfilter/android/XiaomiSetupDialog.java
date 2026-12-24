@@ -1,7 +1,8 @@
 package dnsfilter.android;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -167,15 +168,7 @@ public class XiaomiSetupDialog {
 
         refreshStatus(activity);
 
-        AlertDialog.Builder builder;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            int dialogTheme = dark
-                    ? android.R.style.Theme_DeviceDefault_Dialog_Alert
-                    : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
-            builder = new AlertDialog.Builder(activity, dialogTheme);
-        } else {
-            builder = new AlertDialog.Builder(activity);
-        }
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity);
 
         builder.setTitle("Thiết lập chống tắt ngầm (HyperOS)")
                 .setView(scrollView)
