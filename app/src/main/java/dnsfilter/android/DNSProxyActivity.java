@@ -479,9 +479,9 @@ public class DNSProxyActivity extends AppCompatActivity
 			helpBtn.setOnClickListener(this);
 			remoteCtrlBtn = (Button) findViewById(R.id.remoteCtrlBtn);
 			if (!CONFIG.isLocal())
-				remoteCtrlBtn.setCompoundDrawablesWithIntrinsicBounds(null, null, getResources().getDrawable(R.drawable.remote_icon), null);
+				((com.google.android.material.button.MaterialButton) remoteCtrlBtn).setIconResource(R.drawable.remote_icon);
 			else
-				remoteCtrlBtn.setCompoundDrawablesWithIntrinsicBounds(null, null, getResources().getDrawable(R.drawable.remote_icon_outline), null);
+				((com.google.android.material.button.MaterialButton) remoteCtrlBtn).setIconResource(R.drawable.remote_icon_outline);
 
 			remoteCtrlBtn.setOnClickListener(this);
 			backupBtn = (Button) findViewById(R.id.backupBtn);
@@ -1101,9 +1101,9 @@ public class DNSProxyActivity extends AppCompatActivity
 					appSelector.setSelectedApps(config.getConfigValue("androidAppWhiteList", ""));
 
 					if (!CONFIG.isLocal())
-						remoteCtrlBtn.setCompoundDrawablesWithIntrinsicBounds(null, null,getResources().getDrawable(R.drawable.remote_icon), null);
+						((com.google.android.material.button.MaterialButton) remoteCtrlBtn).setIconResource(R.drawable.remote_icon);
 					else
-						remoteCtrlBtn.setCompoundDrawablesWithIntrinsicBounds(null, null,getResources().getDrawable(R.drawable.remote_icon_outline), null);
+						((com.google.android.material.button.MaterialButton) remoteCtrlBtn).setIconResource(R.drawable.remote_icon_outline);
 
 					switchingConfig = false;
 				}

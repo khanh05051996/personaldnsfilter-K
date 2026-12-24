@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingStart="15dp"
@@ -37,14 +38,16 @@
         android:checked="false"
         android:text="Do not show again"
         android:textColor="?attr/colorOnSurface" />
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/closeInfoPopupBtn"
+        style="@style/Widget.Material3.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="5dp"
         android:layout_marginBottom="15dp"
         android:layout_gravity="end"
-        android:background="@drawable/custom_round_button"
-        android:drawableStart="@drawable/done"
-        android:padding="3dp"/>
+        android:text="OK"
+        android:textAllCaps="false"
+        app:icon="@drawable/done"
+        app:iconTint="?attr/colorOnPrimary" />
 </LinearLayout>
