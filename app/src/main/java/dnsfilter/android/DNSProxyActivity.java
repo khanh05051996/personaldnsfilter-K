@@ -342,10 +342,22 @@ public class DNSProxyActivity extends AppCompatActivity
 
 	@Override
 	public void setTitle(CharSequence title) {
-		if (getSupportActionBar() != null)
+		if (getSupportActionBar() != null) {
+			if (title != null) {
+				String s = title.toString();
+				if (s.startsWith("personalDNSfilter ") && s.contains(" (")) {
+					getSupportActionBar().setTitle("personalDNSfilter");
+					String sub = s.substring("personalDNSfilter ".length())
+							.replace("(", "• ")
+							.replace(")", "");
+					getSupportActionBar().setSubtitle(sub);
+					return;
+				}
+			}
 			getSupportActionBar().setTitle(title);
-		else
+		} else {
 			super.setTitle(title);
+		}
 	}
 
 	/**
@@ -397,12 +409,21 @@ public class DNSProxyActivity extends AppCompatActivity
 
 			View rootContainer = findViewById(R.id.rootContainer);
 			if (rootContainer != null) {
+				final int origLeft = topAppBar != null ? topAppBar.getPaddingLeft() : 0;
+				final int origTop = topAppBar != null ? topAppBar.getPaddingTop() : 0;
+				final int origRight = topAppBar != null ? topAppBar.getPaddingRight() : 0;
+				final int origBottom = topAppBar != null ? topAppBar.getPaddingBottom() : 0;
 				ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (v, insets) -> {
 					androidx.core.graphics.Insets bars = insets.getInsets(
 							WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
 					);
 					if (topAppBar != null) {
-						topAppBar.setPadding(bars.left, bars.top, bars.right, 0);
+						topAppBar.setPadding(
+								origLeft + bars.left,
+								origTop + bars.top,
+								origRight + bars.right,
+								origBottom
+						);
 					}
 					v.setPadding(bars.left, 0, bars.right, bars.bottom);
 					return WindowInsetsCompat.CONSUMED;

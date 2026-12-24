@@ -15,8 +15,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="?attr/actionBarSize"
+        android:paddingHorizontal="4dp"
         android:background="?attr/colorSurface"
+        app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
         app:titleTextColor="?attr/colorOnSurface"
+        app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
+        app:subtitleTextColor="?attr/colorOnSurfaceVariant"
         app:title="personalDNSfilter" />
 
     <LinearLayout
@@ -40,6 +44,7 @@
                 android:layout_centerVertical="true"
                 android:layout_marginStart="16dp"
                 android:text="@string/dnsLabel"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface" />
 
@@ -54,11 +59,14 @@
                 android:background="@drawable/text_view"
                 android:drawableEnd="@drawable/edit_pen"
                 android:drawablePadding="8dp"
+                android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLength="64"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
-                android:textColor="?attr/colorOnSurface" />
+                android:singleLine="true"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp" />
 
         </RelativeLayout>
 
@@ -76,10 +84,13 @@
 
                 <dnsfilter.android.PaddedCheckBox
                     android:id="@+id/advancedConfigCheck"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_toStartOf="@id/linearLayout5"
                     android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackground"
                     android:button="@drawable/custom_settings"
                     android:checked="false"
                     android:text="@string/EnableConfigCheckBox"
@@ -96,8 +107,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/remoteCtrlBtn"
                         style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="8dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
@@ -105,14 +116,14 @@
                         app:icon="@drawable/remote_icon_outline"
                         app:iconGravity="textStart"
                         app:iconPadding="0dp"
-                        app:iconSize="20dp"
+                        app:iconSize="22dp"
                         app:iconTint="?attr/colorOnSecondaryContainer" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/helpBtn"
                         style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="16dp"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
@@ -120,7 +131,7 @@
                         app:icon="@drawable/help"
                         app:iconGravity="textStart"
                         app:iconPadding="0dp"
-                        app:iconSize="20dp"
+                        app:iconSize="22dp"
                         app:iconTint="?attr/colorOnSecondaryContainer" />
                 </LinearLayout>
             </RelativeLayout>
@@ -146,10 +157,11 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/editFilterLoad"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
                         android:layout_marginTop="2dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/editFilterLoadCheckBox"
@@ -157,9 +169,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/editAdditionalHosts"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/editAdditionalHostsCheckBox"
@@ -167,9 +180,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/appWhitelist"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/appWhitelistCheckBox"
@@ -177,9 +191,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/backupRestoreChk"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/cfgBackupRestore"
@@ -187,9 +202,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/manuallyEditConfChk"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_menu"
                         android:checked="false"
                         android:text="@string/manuallyEditConfChk"
@@ -197,9 +213,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/cloakProtectCheck"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/cnameCloakingConfig"
@@ -207,9 +224,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/proxyModeCheck"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/proxyModeCheckBox"
@@ -217,9 +235,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/proxyLocalOnlyCheck"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/proxyLocalOnlyCheckbox"
@@ -227,9 +246,10 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/rootModeCheck"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/rootModeCheckBox"
@@ -237,10 +257,11 @@
 
                     <dnsfilter.android.PaddedCheckBox
                         android:id="@+id/keepAwakeCheck"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginHorizontal="8dp"
                         android:layout_marginBottom="2dp"
+                        android:background="?attr/selectableItemBackground"
                         android:button="@drawable/custom_switch"
                         android:checked="false"
                         android:text="@string/keepAwakeCheckBox"
@@ -433,9 +454,10 @@
 
             <dnsfilter.android.PaddedCheckBox
                 android:id="@+id/enableAddFilter"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginHorizontal="16dp"
+                android:background="?attr/selectableItemBackground"
                 android:button="@drawable/custom_switch"
                 android:checked="true"
                 android:text="@string/EnableAdfilter"
@@ -443,9 +465,10 @@
 
             <dnsfilter.android.PaddedCheckBox
                 android:id="@+id/enableAutoStart"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginHorizontal="16dp"
+                android:background="?attr/selectableItemBackground"
                 android:button="@drawable/custom_switch"
                 android:checked="true"
                 android:text="@string/EnableAutoStart"

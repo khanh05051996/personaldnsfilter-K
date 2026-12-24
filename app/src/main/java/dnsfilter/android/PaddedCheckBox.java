@@ -1,22 +1,21 @@
 package dnsfilter.android;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
-import android.os.Build;
 import android.util.AttributeSet;
-import android.widget.CheckBox;
+import android.util.TypedValue;
+import android.view.Gravity;
 
-public class PaddedCheckBox extends CheckBox {
+import androidx.appcompat.widget.AppCompatCheckBox;
 
-	private static int dpAsPx_40 = 0;
-	private static int dpAsPx_10 = 0;
+public class PaddedCheckBox extends AppCompatCheckBox {
+
+	private static int dpAsPx_12 = 0;
+	private static int dpAsPx_48 = 0;
 
 	private int convertDpToPx(int padding_in_dp) {
 		final float scale = getResources().getDisplayMetrics().density;
-		int padding_in_px = (int) (padding_in_dp * scale + 0.5f);
-		return padding_in_px;
+		return (int) (padding_in_dp * scale + 0.5f);
 	}
-
 
 	public PaddedCheckBox(Context context) {
 		super(context);
@@ -33,22 +32,15 @@ public class PaddedCheckBox extends CheckBox {
 		doPadding();
 	}
 
-	@SuppressLint("NewApi")
-	public PaddedCheckBox(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-		super(context, attrs, defStyleAttr, defStyleRes);
-		doPadding();
-	}
-
 	private void doPadding() {
-
-		if (dpAsPx_40 == 0) {
-			dpAsPx_40 = convertDpToPx(40);
-			dpAsPx_10 = convertDpToPx(10);
+		if (dpAsPx_12 == 0) {
+			dpAsPx_12 = convertDpToPx(12);
+			dpAsPx_48 = convertDpToPx(48);
 		}
 
-		if (Build.VERSION.SDK_INT >= 17)
-			this.setPadding(dpAsPx_10, dpAsPx_10, dpAsPx_10, dpAsPx_10);
-		else this.setPadding(dpAsPx_40, 0, 0, 0);
-
+		setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+		setMinHeight(dpAsPx_48);
+		setGravity(Gravity.CENTER_VERTICAL);
+		setPadding(dpAsPx_12, dpAsPx_12, dpAsPx_12, dpAsPx_12);
 	}
 }

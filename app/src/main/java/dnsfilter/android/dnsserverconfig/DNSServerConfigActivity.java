@@ -50,12 +50,21 @@ public class DNSServerConfigActivity extends AppCompatActivity implements DNSSer
 
         View rootContainer = findViewById(R.id.rootContainer);
         if (rootContainer != null) {
+            final int origLeft = topAppBar != null ? topAppBar.getPaddingLeft() : 0;
+            final int origTop = topAppBar != null ? topAppBar.getPaddingTop() : 0;
+            final int origRight = topAppBar != null ? topAppBar.getPaddingRight() : 0;
+            final int origBottom = topAppBar != null ? topAppBar.getPaddingBottom() : 0;
             ViewCompat.setOnApplyWindowInsetsListener(rootContainer, (v, insets) -> {
                 androidx.core.graphics.Insets bars = insets.getInsets(
                         WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
                 );
                 if (topAppBar != null) {
-                    topAppBar.setPadding(bars.left, bars.top, bars.right, 0);
+                    topAppBar.setPadding(
+                            origLeft + bars.left,
+                            origTop + bars.top,
+                            origRight + bars.right,
+                            origBottom
+                    );
                 }
                 v.setPadding(bars.left, 0, bars.right, bars.bottom);
                 return WindowInsetsCompat.CONSUMED;
