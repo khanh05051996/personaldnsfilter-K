@@ -50,10 +50,11 @@
 
             <TextView
                 android:id="@+id/dnsField"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="12dp"
                 android:layout_marginEnd="16dp"
                 android:layout_toEndOf="@+id/textView1"
                 android:background="@drawable/text_view"
@@ -62,8 +63,9 @@
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLength="64"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="10dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp"
                 android:singleLine="true"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp" />
